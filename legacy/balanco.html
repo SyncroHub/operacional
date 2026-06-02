@@ -534,6 +534,41 @@ function showToast(msg){const t=document.getElementById('toast');document.getEle
 
 renderRulePills();
 renderWidgets();
+
+/* ── DADOS REAIS DA TOTVS — substitui o mock de ESTOQUE_ERP (saldos de estoque).
+   Mínimo/custo não vêm do endpoint de saldos → neutros. Status é derivado do saldo.
+   Em erro/offline, mantém o mock da demo. */
+(async function carregarEstoqueTotvs() {
+  try {
+    const base = (typeof window !== 'undefined' && window.__API_BASE) ? window.__API_BASE : '';
+    const res = await fetch(base + '/api/balanco?size=200');
+    if (!res.ok) return;
+    const data = await res.json();
+    const items = (data && data.items) || [];
+    if (!items.length) return;
+    const pickSaldo = function (p) {
+      if (p.balance != null) return Number(p.balance);
+      if (p.stock_balance != null) return Number(p.stock_balance);
+      if (Array.isArray(p.stocks) && p.stocks[0] && p.stocks[0].balance != null) return Number(p.stocks[0].balance);
+      return 0;
+    };
+    ESTOQUE_ERP = items.map(function (p) {
+      const saldo = pickSaldo(p);
+      const minimo = p.min_stock != null ? Number(p.min_stock) : 0;
+      const status = saldo < 0 ? 'negativo' : saldo === 0 ? 'zerado' : (minimo && saldo < minimo) ? 'baixo' : 'ok';
+      return {
+        ref: p.reference_code || (p.product_code != null ? String(p.product_code) : '—'),
+        nome: p.product_name || p.name || '(sem nome)',
+        deposito: p.branch_name || p.stock_name || (Array.isArray(p.stocks) && p.stocks[0] && p.stocks[0].stock_name) || '—',
+        saldo: saldo,
+        minimo: minimo,
+        custo: '—',
+        status: status
+      };
+    });
+    renderWidgets();
+  } catch (_) { /* mantém o mock da demo */ }
+})();
 </script>
 </body>
 </html>

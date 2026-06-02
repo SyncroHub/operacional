@@ -839,6 +839,31 @@ function showToast(msg) {
 ═══════════════════════════════════════════ */
 renderRulePills();
 renderWidgets();
+
+/* ── DADOS REAIS DA TOTVS — substitui o mock de PRODUTOS_ERP ──
+   As colunas de qualidade (fiscal/imagem/preço/estoque/e-commerce) não têm
+   origem na TOTVS, então ficam neutras ("—"). Em caso de erro/offline,
+   o mock da demo é mantido. */
+(async function carregarProdutosTotvs() {
+  try {
+    const base = (typeof window !== 'undefined' && window.__API_BASE) ? window.__API_BASE : '';
+    const res = await fetch(base + '/api/produtos?size=200');
+    if (!res.ok) return;
+    const data = await res.json();
+    const items = (data && data.items) || [];
+    if (!items.length) return;
+    PRODUTOS_ERP = items.map(function (p) {
+      return {
+        ref: p.reference_code || (p.product_code != null ? String(p.product_code) : '—'),
+        nome: p.product_name || p.name || '(sem nome)',
+        categoria: p.group_name || p.product_group_name || '—',
+        skus: p.product_sku || '',
+        fiscal: '', imagem: '', preco: '', estoque: '', ecommerce: ''
+      };
+    });
+    renderWidgets();
+  } catch (_) { /* mantém o mock da demo */ }
+})();
 </script>
 </body>
 </html>

@@ -309,7 +309,7 @@
         </div>
         <div class="metric-body">
           <p class="metric-label">SKUs Monitorados</p>
-          <p class="metric-value">8.420</p>
+          <p class="metric-value" id="metricSkus">8.420</p>
           <p class="metric-delta neutral">produtos no catálogo ativo</p>
         </div>
       </div>
@@ -553,6 +553,22 @@ function simularSync() {
     window._t = setTimeout(() => el.classList.remove('show'), 3000);
   }, 2200);
 }
+
+/* ── DADO REAL DA TOTVS — "SKUs Monitorados" = total de produtos.
+   Demais métricas são analytics de qualidade sem origem na TOTVS (mock).
+   Em erro/offline, mantém o número da demo. */
+(async function carregarTotalSkus() {
+  try {
+    const base = (typeof window !== 'undefined' && window.__API_BASE) ? window.__API_BASE : '';
+    const res = await fetch(base + '/api/produtos?size=1');
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && typeof data.total === 'number') {
+      const el = document.getElementById('metricSkus');
+      if (el) el.textContent = data.total.toLocaleString('pt-BR');
+    }
+  } catch (_) { /* mantém o número da demo */ }
+})();
 </script>
 </body>
 </html>

@@ -763,6 +763,36 @@ function showToast(msg) {
 /* INIT */
 renderRulePills();
 renderWidgets();
+
+/* ── DADOS REAIS DA TOTVS — substitui o mock de PEDIDOS_ERP.
+   Colunas de qualidade (fiscal/preço/prazo) não têm origem na TOTVS → neutras.
+   Em erro/offline, mantém o mock da demo. */
+(async function carregarPedidosTotvs() {
+  try {
+    const base = (typeof window !== 'undefined' && window.__API_BASE) ? window.__API_BASE : '';
+    const res = await fetch(base + '/api/compras/pedidos?size=200');
+    if (!res.ok) return;
+    const data = await res.json();
+    const items = (data && data.items) || [];
+    if (!items.length) return;
+    const fmtData = function (s) { return s ? String(s).slice(0, 10).split('-').reverse().join('/') : '—'; };
+    const fmtMoeda = function (v) {
+      const n = Number(v);
+      return isNaN(n) ? '—' : 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+    PEDIDOS_ERP = items.map(function (p) {
+      return {
+        num: p.code || p.purchase_order_code || p.order_code || (p.id != null ? String(p.id) : '—'),
+        fornecedor: p.supplier_name || p.person_name || p.supplier_fantasy_name || '—',
+        data: fmtData(p.registration_date || p.order_date || p.issue_date),
+        valor: fmtMoeda(p.total_value != null ? p.total_value : p.total),
+        status: p.status_description || p.status_name || '',
+        fiscal: '', preco: '', prazo: ''
+      };
+    });
+    renderWidgets();
+  } catch (_) { /* mantém o mock da demo */ }
+})();
 </script>
 </body>
 </html>

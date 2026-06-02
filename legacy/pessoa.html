@@ -850,6 +850,32 @@ function showToast(msg) {
 ═══════════════════════════════════════════ */
 renderRulePills();
 renderWidgets();
+
+/* ── DADOS REAIS DA TOTVS — substitui o mock de PESSOAS_ERP.
+   Colunas de qualidade (contato/endereço) não têm origem na TOTVS → neutras.
+   Em erro/offline, mantém o mock da demo. */
+(async function carregarPessoasTotvs() {
+  try {
+    const base = (typeof window !== 'undefined' && window.__API_BASE) ? window.__API_BASE : '';
+    const res = await fetch(base + '/api/pessoas?size=200');
+    if (!res.ok) return;
+    const data = await res.json();
+    const items = (data && data.items) || [];
+    if (!items.length) return;
+    PESSOAS_ERP = items.map(function (p) {
+      const tipo = p.is_customer ? 'cliente' : p.is_supplier ? 'fornecedor' : p.is_employee ? 'funcionario' : '';
+      return {
+        cod: p.person_code != null ? String(p.person_code) : (p.code != null ? String(p.code) : '—'),
+        nome: p.name || p.fantasy_name || '(sem nome)',
+        tipo: tipo,
+        cpf: p.cpf || p.cnpj || '—',
+        contato: '', end: '',
+        status: p.is_inactive ? 'inativo' : 'ativo'
+      };
+    });
+    renderWidgets();
+  } catch (_) { /* mantém o mock da demo */ }
+})();
 </script>
 </body>
 </html>
