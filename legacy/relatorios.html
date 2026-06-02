@@ -1,0 +1,942 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SyncroHUB - Relatórios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy:        #1a3068;
+      --navy-dark:   #0f244f;
+      --green:       #2dbf7e;
+      --green-dark:  #22a568;
+      --bg:          #f8f9fa;
+      --white:       #ffffff;
+      --border:      #dee2e6;
+      --text-main:   #1a3068;
+      --text-sub:    #6c757d;
+      --sidebar-w:   250px;
+      --header-h:    64px;
+      --shadow-card: 0 4px 12px rgba(26,48,104,0.10);
+      --radius:      0.75rem;
+      --error:       #dc3545;
+      --warn:        #fd7e14;
+      --info:        #0dcaf0;
+      --ok:          #2dbf7e;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; font-size: 16px; line-height: 1.5; color: var(--text-main); background: var(--bg); }
+    *:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    .app { display: flex; min-height: 100vh; }
+
+    /* ══ SIDEBAR ══ */
+    .sidebar { width: var(--sidebar-w); background: var(--navy); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; z-index: 200; transform: translateX(-100%); transition: transform 0.28s cubic-bezier(.4,0,.2,1); }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 1.5rem 1.25rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .sidebar-logo svg { flex-shrink: 0; }
+    .sidebar-logo-text { font-size: 1.25rem; font-weight: 700; background: linear-gradient(135deg, #fff 0%, var(--green) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: -0.3px; }
+    .sidebar-logo-text span { font-weight: 400; }
+    .sidebar-nav { flex: 1; padding: 1rem 0; list-style: none; overflow-y: auto; }
+    .sidebar-nav li a { display: flex; align-items: center; gap: 12px; padding: 14px 20px; text-decoration: none; font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.72); border-left: 3px solid transparent; transition: background 0.18s, color 0.18s, border-color 0.18s; }
+    .sidebar-nav li a svg { stroke: rgba(255,255,255,0.55); transition: stroke 0.18s; }
+    .sidebar-nav li a:hover { background: rgba(255,255,255,0.07); color: #fff; }
+    .sidebar-nav li a:hover svg { stroke: #fff; }
+    .sidebar-nav li.active a { background: rgba(45,191,126,0.14); color: var(--green); border-left-color: var(--green); font-weight: 600; }
+    .sidebar-nav li.active a svg { stroke: var(--green); }
+    .sidebar-group-btn { display: flex; align-items: center; gap: 12px; padding: 14px 20px; width: 100%; background: none; border: none; border-left: 3px solid transparent; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.72); cursor: pointer; transition: background 0.18s, color 0.18s; text-align: left; }
+    .sidebar-group-btn:hover { background: rgba(255,255,255,0.07); color: #fff; }
+    .sidebar-group-btn svg { stroke: rgba(255,255,255,0.55); flex-shrink: 0; }
+    .sidebar-group-btn .chevron { margin-left: auto; transition: transform 0.2s; }
+    .sidebar-group-btn.open .chevron { transform: rotate(180deg); }
+    .sidebar-submenu { list-style: none; max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+    .sidebar-submenu.open { max-height: 500px; }
+    .sidebar-submenu li a { padding: 10px 20px 10px 48px; font-size: 13px; }
+    .sidebar-footer { padding: 1rem 1.25rem; border-top: 1px solid rgba(255,255,255,0.08); }
+    .sidebar-footer a { display: flex; align-items: center; gap: 10px; color: rgba(255,255,255,0.55); text-decoration: none; font-size: 13px; padding: 8px 0; }
+    .sidebar-footer a:hover { color: #fff; }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 199; }
+    .sidebar-overlay.visible { display: block; }
+    .sidebar-pin-btn { background: none; border: none; cursor: pointer; padding: 4px; border-radius: 4px; color: rgba(255,255,255,0.35); margin-left: auto; transition: color 0.18s; display: flex; align-items: center; flex-shrink: 0; }
+    .sidebar-pin-btn:hover { color: rgba(255,255,255,0.75); }
+    .sidebar-pin-btn.pinned { color: var(--green); }
+    body.sidebar-pinned .sidebar { transform: translateX(0); }
+    body.sidebar-pinned .sidebar-overlay { display: none !important; }
+    body.sidebar-pinned .header { left: var(--sidebar-w); }
+    body.sidebar-pinned .main { margin-left: var(--sidebar-w); }
+
+    /* ══ HEADER ══ */
+    .header { height: var(--header-h); background: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 1rem; padding: 0 1.5rem; position: fixed; top: 0; left: 0; right: 0; z-index: 100; transition: left 0.28s cubic-bezier(.4,0,.2,1); }
+    .header-menu-btn { background: none; border: none; cursor: pointer; padding: 6px; border-radius: 6px; color: var(--navy); }
+    .header-menu-btn:hover { background: var(--bg); }
+    .header-brand { font-size: 1.1rem; font-weight: 700; color: var(--navy); text-decoration: none; flex-shrink: 0; }
+    .header-breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-sub); }
+    .header-breadcrumb a { color: var(--text-sub); text-decoration: none; }
+    .header-breadcrumb a:hover { color: var(--navy); }
+    .header-breadcrumb .sep { opacity: 0.4; }
+    .header-spacer { flex: 1; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-icon { position: relative; background: none; border: none; cursor: pointer; padding: 8px; border-radius: 8px; display: flex; align-items: center; color: var(--text-sub); transition: background 0.18s, color 0.18s; }
+    .btn-icon:hover { background: var(--bg); color: var(--navy); }
+    .badge { position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; background: var(--green); color: #fff; font-size: 10px; font-weight: 700; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--navy) 0%, var(--green) 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+    .profile-wrap { position: relative; }
+    .btn-profile { display: flex; align-items: center; gap: 8px; background: none; border: none; cursor: pointer; padding: 4px 8px; border-radius: 8px; transition: background 0.18s; }
+    .btn-profile:hover { background: var(--bg); }
+    .profile-name { font-size: 14px; font-weight: 500; color: var(--text-main); white-space: nowrap; }
+    .dropdown-menu { position: absolute; top: calc(100% + 8px); right: 0; min-width: 160px; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,0.12); padding: 6px 0; display: none; z-index: 300; }
+    .dropdown-menu.open { display: block; }
+    .dropdown-menu a { display: flex; align-items: center; gap: 10px; padding: 10px 16px; font-size: 14px; color: var(--text-main); text-decoration: none; transition: background 0.15s; }
+    .dropdown-menu a:hover { background: var(--bg); }
+    .dropdown-menu a.danger { color: #dc3545; }
+    .dropdown-menu hr { border: none; border-top: 1px solid var(--border); margin: 4px 0; }
+    @media (max-width: 480px) { .profile-name { display: none; } }
+    .erp-badge { display: flex; align-items: center; gap: 8px; background: rgba(45,191,126,0.1); border: 1px solid rgba(45,191,126,0.3); border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 600; color: var(--green); cursor: pointer; transition: background 0.2s; }
+    .erp-badge:hover { background: rgba(45,191,126,0.18); }
+    .erp-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+    .erp-badge.syncing .dot { animation: pulse-fast 0.6s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.85)} }
+    @keyframes pulse-fast { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 8px; font-family: 'Inter',sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: background 0.18s, box-shadow 0.18s; }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-secondary { background: var(--white); color: var(--navy); border: 1.5px solid var(--border); }
+    .btn-secondary:hover { background: var(--bg); }
+    .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+    /* ══ MAIN ══ */
+    .main { margin-top: var(--header-h); width: 100%; transition: margin-left 0.28s cubic-bezier(.4,0,.2,1); }
+    .content { flex: 1; padding: 2rem 1.5rem; max-width: 1440px; width: 100%; margin: 0 auto; }
+
+    /* ══ PAGE HEADER ══ */
+    .page-header { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .page-header-info { flex: 1; }
+    .page-title { font-size: 1.5rem; font-weight: 700; color: var(--navy); line-height: 1.2; }
+    .page-subtitle { font-size: 13px; color: var(--text-sub); margin-top: 4px; }
+    .page-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    /* ══ RULE BAR ══ */
+    .rule-bar { display: flex; align-items: center; gap: 10px; background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .rule-bar-label { font-size: 12px; font-weight: 600; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0; }
+    .rule-pills { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+    .rule-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; cursor: pointer; transition: opacity 0.15s; }
+    .rule-pill:hover { opacity: 0.8; }
+    .rule-pill.error  { background: rgba(220,53,69,0.12);  color: var(--error); }
+    .rule-pill.warn   { background: rgba(253,126,20,0.12); color: var(--warn); }
+    .rule-pill.ok     { background: rgba(45,191,126,0.12); color: var(--ok); }
+    .rule-pill.inactive{ background: rgba(108,117,125,0.1); color: var(--text-sub); }
+    .rule-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+    /* ══ METRICS ══ */
+    .metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+    .metric-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 4px; box-shadow: var(--shadow-card); }
+    .metric-label { font-size: 12px; font-weight: 600; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.5px; }
+    .metric-value { font-size: 2rem; font-weight: 700; color: var(--navy); line-height: 1.1; }
+    .metric-value.error { color: var(--error); }
+    .metric-value.warn  { color: var(--warn); }
+    .metric-value.ok    { color: var(--ok); }
+    .metric-sub { font-size: 12px; color: var(--text-sub); }
+
+    /* ══ FILTER BAR ══ */
+    .filter-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+    .filter-tabs { display: flex; background: var(--white); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .filter-tab { padding: 7px 16px; font-size: 13px; font-weight: 500; color: var(--text-sub); cursor: pointer; border: none; background: none; font-family: 'Inter',sans-serif; transition: background 0.15s, color 0.15s; }
+    .filter-tab.active { background: var(--navy); color: #fff; font-weight: 600; }
+    .filter-tab:hover:not(.active) { background: var(--bg); color: var(--navy); }
+    .filter-spacer { flex: 1; }
+    .search-input { padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px; font-family: 'Inter',sans-serif; font-size: 13px; color: var(--text-main); background: var(--white); width: 220px; }
+    .search-input:focus { outline: none; border-color: var(--green); }
+
+    /* ══ REPORT CATALOG ══ */
+    .report-catalog { display: flex; flex-direction: column; gap: 10px; }
+    .report-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1.5rem; display: flex; align-items: center; gap: 1.25rem; box-shadow: var(--shadow-card); transition: box-shadow 0.2s; }
+    .report-card:hover { box-shadow: 0 6px 20px rgba(26,48,104,0.13); }
+    .report-card.hidden { display: none; }
+    .report-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .report-icon.error  { background: rgba(220,53,69,0.1); }
+    .report-icon.warn   { background: rgba(253,126,20,0.1); }
+    .report-icon.ok     { background: rgba(45,191,126,0.1); }
+    .report-icon.inactive{ background: rgba(108,117,125,0.08); }
+    .report-icon svg { stroke-width: 2; }
+    .report-icon.error svg  { stroke: var(--error); }
+    .report-icon.warn svg   { stroke: var(--warn); }
+    .report-icon.ok svg     { stroke: var(--ok); }
+    .report-icon.inactive svg { stroke: var(--text-sub); }
+    .report-info { flex: 1; min-width: 0; }
+    .report-title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+    .report-name { font-size: 15px; font-weight: 600; color: var(--navy); }
+    .report-rule-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.4px; flex-shrink: 0; }
+    .report-rule-badge.error   { background: rgba(220,53,69,0.12);  color: var(--error); }
+    .report-rule-badge.warn    { background: rgba(253,126,20,0.12); color: var(--warn); }
+    .report-rule-badge.ok      { background: rgba(45,191,126,0.12); color: var(--ok); }
+    .report-rule-badge.inactive{ background: rgba(108,117,125,0.1); color: var(--text-sub); }
+    .entity-chip { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; background: rgba(26,48,104,0.08); color: var(--navy); }
+    .report-desc { font-size: 12px; color: var(--text-sub); }
+    .report-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+    .report-stats { display: flex; gap: 16px; align-items: center; }
+    .report-stat { text-align: right; }
+    .report-stat-val { font-size: 1.3rem; font-weight: 700; color: var(--navy); line-height: 1; }
+    .report-stat-val.error { color: var(--error); }
+    .report-stat-val.warn  { color: var(--warn); }
+    .report-stat-val.ok    { color: var(--ok); }
+    .report-stat-lbl { font-size: 10px; color: var(--text-sub); font-weight: 500; }
+    .report-time { font-size: 11px; color: var(--text-sub); text-align: right; }
+    .report-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+
+    /* ══ STATUS CHIP ══ */
+    .status-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+    .status-chip.error    { background: rgba(220,53,69,0.1);  color: var(--error); }
+    .status-chip.warn     { background: rgba(253,126,20,0.1); color: var(--warn); }
+    .status-chip.ok       { background: rgba(45,191,126,0.1); color: var(--ok); }
+    .status-chip.scheduled{ background: rgba(13,202,240,0.1); color: #0891b2; }
+    .status-chip.inactive { background: rgba(108,117,125,0.1);color: var(--text-sub); }
+    .status-chip .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+    /* ══ MODAL ══ */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 500; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--white); border-radius: var(--radius); width: min(680px, 95vw); max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
+    .modal-header { display: flex; align-items: center; gap: 1rem; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); }
+    .modal-title { font-size: 1.1rem; font-weight: 700; color: var(--navy); flex: 1; }
+    .modal-close { background: none; border: none; cursor: pointer; color: var(--text-sub); padding: 4px; border-radius: 6px; }
+    .modal-close:hover { background: var(--bg); }
+    .modal-body { padding: 1.5rem; }
+    .modal-section-title { font-size: 12px; font-weight: 700; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+    .modal-rule-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+    .modal-rule-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .modal-rule-row:last-child { margin-bottom: 0; }
+    .modal-rule-key { font-size: 12px; font-weight: 600; color: var(--text-sub); width: 120px; flex-shrink: 0; }
+    .modal-rule-val { font-size: 13px; color: var(--navy); font-weight: 500; }
+    .modal-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .modal-table th { text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--border); font-weight: 600; color: var(--text-sub); font-size: 11px; text-transform: uppercase; }
+    .modal-table td { padding: 8px 10px; border-bottom: 1px solid var(--bg); color: var(--text-main); }
+    .modal-table tbody tr:hover { background: var(--bg); }
+    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; padding: 1rem 1.5rem; border-top: 1px solid var(--border); }
+
+    /* ══ SCHEDULE INFO ══ */
+    .schedule-info { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #0891b2; background: rgba(13,202,240,0.08); border: 1px solid rgba(13,202,240,0.2); border-radius: 6px; padding: 4px 10px; }
+
+    /* ══ EMPTY STATE ══ */
+    .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-sub); }
+    .empty-state svg { stroke: var(--border); margin-bottom: 1rem; }
+    .empty-state p { font-size: 14px; }
+
+    /* ══ TOAST ══ */
+    .toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--navy); color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 500; z-index: 9999; transform: translateY(20px); opacity: 0; transition: all 0.3s; pointer-events: none; display: flex; align-items: center; gap: 10px; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-left: 3px solid var(--green); }
+    .toast.info    { border-left: 3px solid var(--info); }
+
+    /* ══ RESPONSIVE ══ */
+    @media (max-width: 900px) {
+      .metrics-row { grid-template-columns: repeat(2, 1fr); }
+      .report-card { flex-wrap: wrap; }
+      .report-meta { flex-direction: row; align-items: center; }
+    }
+    @media (max-width: 600px) {
+      .main { padding: 1rem; }
+      .metrics-row { grid-template-columns: 1fr 1fr; }
+      .filter-tabs { flex-wrap: wrap; }
+      .report-actions { width: 100%; justify-content: flex-end; }
+    }
+
+    /* ── Mobile extras ── */
+    @media (max-width: 600px) {
+      .search-input { width: 100%; }
+      .filter-bar { gap: 8px; }
+    }
+    @media (max-width: 480px) {
+      .erp-badge span:last-child { display: none; }
+      .header { padding: 0 0.75rem; gap: 0.5rem; }
+      .header-actions { gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="sidebar-logo-text">Syncro<span>hub</span></span>
+      <button class="sidebar-pin-btn" id="pinBtn" onclick="togglePin()" title="Fixar menu lateral">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V17z"/></svg>
+      </button>
+    </div>
+    <ul class="sidebar-nav" role="list">
+      <li><a href="dashboard.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a></li>
+      <li class="nav-group">
+        <button class="sidebar-group-btn" id="btnGestaoOp" aria-expanded="false" aria-controls="submenuGestaoOp">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Gestão Operacional
+          <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <ul class="sidebar-submenu" id="submenuGestaoOp">
+          <li><a href="compras.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Compras</a></li>
+          <li><a href="pessoa.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Pessoa</a></li>
+          <li><a href="produto.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>Produtos</a></li>
+          <li><a href="balanco.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>Balanço</a></li>
+        </ul>
+      </li>
+      <li><a href="analise.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Análise &amp; Inteligência</a></li>
+      <li class="active"><a href="relatorios.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Relatórios</a></li>
+      <li><a href="rule_builder.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>Regras de Negócio</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <a href="configuracoes.html">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Configurações
+      </a>
+      <a href="usuarios.html">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Acessos &amp; Segurança
+      </a>
+      <a href="login.html">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sair
+      </a>
+    </div>
+  </nav>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <main class="main">
+  <!-- HEADER -->
+  <header class="header">
+    <button class="header-menu-btn" onclick="toggleSidebar()" aria-label="Menu">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <a class="header-brand" href="dashboard.html">SyncroHUB</a>
+    <div class="header-breadcrumb">
+      <span class="sep">/</span>
+      <a href="#">Gestão Operacional</a>
+      <span class="sep">/</span>
+      <span>Relatórios</span>
+    </div>
+    <div class="header-spacer"></div>
+    <button class="erp-badge" id="erpBadge" onclick="simularSync()">
+      <span class="dot"></span>
+      <span id="erpBadgeText">ERP Conectado</span>
+    </button>
+    <div class="header-actions">
+      <button class="btn-icon" aria-label="Notificações">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="badge">4</span>
+      </button>
+      <div class="profile-wrap">
+        <button class="btn-profile" id="btnProfile" aria-label="Menu do perfil" aria-expanded="false" aria-haspopup="true">
+          <div class="avatar">JS</div>
+          <span class="profile-name">João Silva</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6c757d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="dropdown-menu" id="dropdownProfile" role="menu">
+          <a href="perfil.html" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Perfil</a>
+          <a href="configuracoes.html" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Configurações</a>
+          <hr/>
+          <a href="login.html" class="danger" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+    <div class="content">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <div class="page-header-info">
+        <h1 class="page-title">Relatórios</h1>
+        <p class="page-subtitle">Relatórios gerados automaticamente a partir das Regras de Negócio aplicadas ao ERP</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-secondary btn-sm" onclick="gerarTodos()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.52"/></svg>
+          Gerar Todos
+        </button>
+        <a href="rule_builder.html" class="btn btn-primary btn-sm">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Novo Relatório
+        </a>
+        <button class="btn btn-secondary btn-sm" onclick="exportarTodos()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Exportar Tudo
+        </button>
+      </div>
+    </div>
+
+    <!-- RULE BAR -->
+    <div class="rule-bar">
+      <span class="rule-bar-label">Regras Ativas</span>
+      <div class="rule-pills" id="rulePills"></div>
+    </div>
+
+    <!-- METRICS -->
+    <div class="metrics-row">
+      <div class="metric-card">
+        <span class="metric-label">Total de Relatórios</span>
+        <span class="metric-value">14</span>
+        <span class="metric-sub">vinculados a regras</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Registros Críticos</span>
+        <span class="metric-value error" id="metCriticos">178</span>
+        <span class="metric-sub">erros identificados</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Em Atenção</span>
+        <span class="metric-value warn" id="metAtencao">1.546</span>
+        <span class="metric-sub">alertas ativos</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Última Execução</span>
+        <span class="metric-value ok" style="font-size:1.3rem">18/05</span>
+        <span class="metric-sub">hoje às 08:32</span>
+      </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filtrarEntidade('todos', this)">Todos</button>
+        <button class="filter-tab" onclick="filtrarEntidade('produto', this)">Produto</button>
+        <button class="filter-tab" onclick="filtrarEntidade('pessoa', this)">Pessoa</button>
+        <button class="filter-tab" onclick="filtrarEntidade('compras', this)">Compras</button>
+        <button class="filter-tab" onclick="filtrarEntidade('estoque', this)">Estoque</button>
+      </div>
+      <div class="filter-tabs" style="margin-left:0">
+        <button class="filter-tab active" onclick="filtrarStatus('todos', this)" id="stTabTodos">Todos</button>
+        <button class="filter-tab" onclick="filtrarStatus('error', this)">Crítico</button>
+        <button class="filter-tab" onclick="filtrarStatus('warn', this)">Atenção</button>
+        <button class="filter-tab" onclick="filtrarStatus('ok', this)">OK</button>
+        <button class="filter-tab" onclick="filtrarStatus('scheduled', this)">Agendado</button>
+      </div>
+      <div class="filter-spacer"></div>
+      <input class="search-input" type="text" id="searchInput" placeholder="Buscar relatório..." oninput="filtrarBusca(this.value)" />
+    </div>
+
+    <!-- REPORT CATALOG -->
+    <div class="report-catalog" id="reportCatalog"></div>
+
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL DETALHE -->
+<div class="modal-overlay" id="modalOverlay" onclick="fecharModal(event)">
+  <div class="modal" id="modalContent">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Detalhe do Relatório</div>
+      <button class="modal-close" onclick="fecharModalBtn()">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary btn-sm" onclick="fecharModalBtn()">Fechar</button>
+      <button class="btn btn-primary btn-sm" id="modalBtnGerar" onclick="gerarDoModal()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.52"/></svg>
+        Gerar Agora
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+
+const RULES = [
+  { id:'R-P01', nome:'Custo Zero',          entidade:'produto',  status:'error',   icon:'alert-octagon' },
+  { id:'R-P02', nome:'Estoque Negativo',     entidade:'produto',  status:'error',   icon:'alert-octagon' },
+  { id:'R-P03', nome:'Inativo c/ Saldo',     entidade:'produto',  status:'warn',    icon:'alert-triangle' },
+  { id:'R-P04', nome:'Sem Preço de Venda',   entidade:'produto',  status:'warn',    icon:'alert-triangle' },
+  { id:'R-PS01',nome:'CPF Inválido',         entidade:'pessoa',   status:'error',   icon:'alert-octagon' },
+  { id:'R-PS02',nome:'CNPJ Duplicado',       entidade:'pessoa',   status:'error',   icon:'alert-octagon' },
+  { id:'R-PS03',nome:'Sem Contato',          entidade:'pessoa',   status:'warn',    icon:'alert-triangle' },
+  { id:'R-PS04',nome:'Endereço Incompleto',  entidade:'pessoa',   status:'warn',    icon:'alert-triangle' },
+  { id:'R-C01', nome:'Preço Divergente',     entidade:'compras',  status:'error',   icon:'alert-octagon' },
+  { id:'R-C02', nome:'Fornec. Bloqueado',    entidade:'compras',  status:'error',   icon:'alert-octagon' },
+  { id:'R-C03', nome:'NF sem Pedido',        entidade:'compras',  status:'error',   icon:'alert-octagon' },
+  { id:'R-C04', nome:'Prazo de Entrega',     entidade:'compras',  status:'warn',    icon:'alert-triangle' },
+  { id:'R-E01', nome:'Estoque Negativo',     entidade:'estoque',  status:'error',   icon:'alert-octagon' },
+  { id:'R-E02', nome:'Ponto de Ressupr.',    entidade:'estoque',  status:'warn',    icon:'alert-triangle' },
+];
+
+const REPORTS = [
+  {
+    id:'REL-001', regra:'R-P01', nome:'Produtos com Custo Zero',
+    desc:'Lista todos os produtos cadastrados no ERP com custo médio zerado. Impacto direto no cálculo de margem e precificação.',
+    entidade:'produto', status:'error', registros:47, ultima:'18/05/2026 08:32',
+    proxima:'19/05/2026 06:00', agendado:true, periodo:'Diário',
+    condicao:'custo_medio = 0 E ativo = true',
+    campos:['Código','Produto','Grupo','Custo Médio','Últ. Atualização'],
+    dados:[
+      ['PRD-1102','Calça Jeans Slim','Calças','R$ 0,00','12/04/2026'],
+      ['PRD-2204','Camiseta Básica Cotton','Camisetas','R$ 0,00','05/05/2026'],
+      ['PRD-3301','Blazer Executivo','Blazers','R$ 0,00','01/03/2026'],
+    ]
+  },
+  {
+    id:'REL-002', regra:'R-P02', nome:'Estoque Negativo em Produtos',
+    desc:'Identifica SKUs com saldo de estoque abaixo de zero, indicando divergência nos lançamentos de saída.',
+    entidade:'produto', status:'error', registros:12, ultima:'18/05/2026 08:32',
+    proxima:'18/05/2026 14:00', agendado:true, periodo:'2x ao dia',
+    condicao:'saldo_estoque < 0',
+    campos:['SKU','Produto','Depósito','Saldo','Custo Médio'],
+    dados:[
+      ['SKU-0891','Polo Masculina P','CD Principal','-3','R$ 58,90'],
+      ['SKU-1204','Vestido Floral M','Loja Centro','-1','R$ 112,00'],
+    ]
+  },
+  {
+    id:'REL-003', regra:'R-P03', nome:'Inativos com Saldo em Estoque',
+    desc:'Produtos marcados como inativos no cadastro mas que ainda possuem saldo físico em algum depósito.',
+    entidade:'produto', status:'warn', registros:23, ultima:'17/05/2026 18:00',
+    proxima:'18/05/2026 18:00', agendado:true, periodo:'Diário',
+    condicao:'status = inativo AND saldo_estoque > 0',
+    campos:['Código','Produto','Saldo','Depósito','Inativo desde'],
+    dados:[
+      ['PRD-0412','Short Praia GG','8','CD Filial','10/01/2026'],
+      ['PRD-0989','Regata Cavada M','2','Loja Sul','22/03/2026'],
+    ]
+  },
+  {
+    id:'REL-004', regra:'R-P04', nome:'Sem Preço de Venda Definido',
+    desc:'Produtos ativos no cadastro sem nenhuma tabela de preço vinculada, bloqueando operações de venda.',
+    entidade:'produto', status:'warn', registros:31, ultima:'17/05/2026 18:00',
+    proxima:null, agendado:false, periodo:'Manual',
+    condicao:'preco_venda IS NULL AND ativo = true',
+    campos:['Código','Produto','Grupo','Custo Médio'],
+    dados:[
+      ['PRD-2891','Meia Esportiva UN','Acessórios','R$ 4,50'],
+      ['PRD-3102','Boné Aba Reta','Bonés','R$ 18,00'],
+    ]
+  },
+  {
+    id:'REL-005', regra:'R-PS01', nome:'Pessoas com CPF Inválido',
+    desc:'Registros de pessoas físicas cujo CPF não passa na validação de dígito verificador ou está em formato incorreto.',
+    entidade:'pessoa', status:'error', registros:214, ultima:'18/05/2026 08:32',
+    proxima:'19/05/2026 06:00', agendado:true, periodo:'Diário',
+    condicao:'tipo = PF AND NOT valida_cpf(cpf)',
+    campos:['Código','Nome','CPF','Tipo','Cidade'],
+    dados:[
+      ['CLI-0041','Ana Paula Ferreira','123.456.789-00','Cliente','São Paulo'],
+      ['CLI-1892','Bruno Mendes Costa','000.000.000-00','Cliente','Campinas'],
+      ['FUN-0018','Carlos Oliveira','111.111.111-11','Funcionário','Rio de Janeiro'],
+    ]
+  },
+  {
+    id:'REL-006', regra:'R-PS02', nome:'CNPJs Duplicados no Cadastro',
+    desc:'Fornecedores ou empresas com o mesmo CNPJ cadastrado em mais de um registro, causando inconsistência nos pedidos.',
+    entidade:'pessoa', status:'error', registros:38, ultima:'18/05/2026 08:32',
+    proxima:'19/05/2026 06:00', agendado:true, periodo:'Diário',
+    condicao:'COUNT(*) > 1 GROUP BY cnpj',
+    campos:['CNPJ','Qtd Registros','Razão Social (1º)','Razão Social (2º)'],
+    dados:[
+      ['12.345.678/0001-90','2','Fornecedor Alpha Ltda','Alpha Comércio ME'],
+      ['98.765.432/0001-10','2','Beta Indústria SA','Beta Têxtil SA'],
+    ]
+  },
+  {
+    id:'REL-007', regra:'R-PS03', nome:'Clientes sem Dados de Contato',
+    desc:'Clientes ativos sem e-mail, telefone ou WhatsApp cadastrado, comprometendo comunicação e cobrança.',
+    entidade:'pessoa', status:'warn', registros:892, ultima:'17/05/2026 18:00',
+    proxima:'18/05/2026 18:00', agendado:true, periodo:'Diário',
+    condicao:'tipo = cliente AND email IS NULL AND telefone IS NULL',
+    campos:['Código','Nome','Tipo','Cidade','Cadastrado em'],
+    dados:[
+      ['CLI-2201','Maria Silva','PF','Belo Horizonte','12/01/2024'],
+      ['CLI-3382','João Pereira','PF','Fortaleza','08/03/2023'],
+    ]
+  },
+  {
+    id:'REL-008', regra:'R-PS04', nome:'Endereços Incompletos',
+    desc:'Registros de pessoas com campos de endereço faltantes (CEP, logradouro ou cidade), impactando entrega e faturamento.',
+    entidade:'pessoa', status:'warn', registros:457, ultima:'17/05/2026 18:00',
+    proxima:null, agendado:false, periodo:'Manual',
+    condicao:'cep IS NULL OR logradouro IS NULL OR cidade IS NULL',
+    campos:['Código','Nome','Campo Faltante','UF'],
+    dados:[
+      ['CLI-0891','Fernanda Costa','CEP','SP'],
+      ['FOR-0112','Distribuidora XYZ','Logradouro','MG'],
+    ]
+  },
+  {
+    id:'REL-009', regra:'R-C01', nome:'Pedidos com Preço Divergente',
+    desc:'NFs de compra com valor unitário diferente do pedido de compra original, acima da tolerância configurada.',
+    entidade:'compras', status:'error', registros:47, ultima:'18/05/2026 08:32',
+    proxima:'18/05/2026 14:00', agendado:true, periodo:'2x ao dia',
+    condicao:'ABS(preco_nf - preco_pedido) / preco_pedido > 0.05',
+    campos:['Pedido','Fornecedor','Produto','Preço Pedido','Preço NF','Divergência'],
+    dados:[
+      ['PC-10241','Fornecedor Alpha','Calça Jeans','R$ 45,00','R$ 52,00','+15,6%'],
+      ['PC-10388','Beta Indústria','Camiseta Basic','R$ 18,00','R$ 22,50','+25,0%'],
+    ]
+  },
+  {
+    id:'REL-010', regra:'R-C02', nome:'Compras com Fornecedor Bloqueado',
+    desc:'Pedidos de compra ou NFs vinculados a fornecedores com status bloqueado no cadastro de pessoas.',
+    entidade:'compras', status:'error', registros:12, ultima:'18/05/2026 08:32',
+    proxima:'19/05/2026 06:00', agendado:true, periodo:'Diário',
+    condicao:'fornecedor.status = bloqueado',
+    campos:['Pedido','Fornecedor','CNPJ','Valor','Emissão'],
+    dados:[
+      ['PC-10412','Fornec. Bloqueado SA','22.333.444/0001-55','R$ 8.900,00','14/05/2026'],
+    ]
+  },
+  {
+    id:'REL-011', regra:'R-C03', nome:'NFs de Entrada sem Pedido Vinculado',
+    desc:'Notas fiscais de entrada registradas no ERP sem vinculação a um pedido de compra, dificultando rastreabilidade.',
+    entidade:'compras', status:'error', registros:23, ultima:'18/05/2026 08:32',
+    proxima:'18/05/2026 14:00', agendado:true, periodo:'2x ao dia',
+    condicao:'pedido_compra_id IS NULL AND tipo = entrada',
+    campos:['NF','Fornecedor','Valor','Data Entrada','CFOP'],
+    dados:[
+      ['NF-44102','Têxtil Nordeste','R$ 3.200,00','15/05/2026','1102'],
+      ['NF-44215','Malharia Sul','R$ 1.800,00','16/05/2026','1102'],
+    ]
+  },
+  {
+    id:'REL-012', regra:'R-C04', nome:'Pedidos com Prazo Excedido',
+    desc:'Pedidos de compra com data de entrega prevista vencida e ainda sem recebimento registrado no sistema.',
+    entidade:'compras', status:'warn', registros:89, ultima:'17/05/2026 18:00',
+    proxima:'18/05/2026 18:00', agendado:true, periodo:'Diário',
+    condicao:'data_entrega_prevista < hoje AND status != recebido',
+    campos:['Pedido','Fornecedor','Previsão','Dias Atraso','Valor'],
+    dados:[
+      ['PC-09812','Gamma Têxtil','10/05/2026','8 dias','R$ 12.400,00'],
+      ['PC-09991','Delta Fio','05/05/2026','13 dias','R$ 6.750,00'],
+    ]
+  },
+  {
+    id:'REL-013', regra:'R-E01', nome:'SKUs com Saldo Negativo',
+    desc:'Itens de estoque com quantidade física abaixo de zero, apontando lançamentos inconsistentes de saída ou transferência.',
+    entidade:'estoque', status:'error', registros:31, ultima:'18/05/2026 08:32',
+    proxima:'18/05/2026 14:00', agendado:true, periodo:'2x ao dia',
+    condicao:'saldo_fisico < 0',
+    campos:['SKU','Produto','Depósito','Saldo','Custo Médio'],
+    dados:[
+      ['SKU-1041','Polo Slim P','CD Principal','-2','R$ 42,00'],
+      ['SKU-2204','Shorts Praia M','Loja Norte','-1','R$ 28,50'],
+    ]
+  },
+  {
+    id:'REL-014', regra:'R-E02', nome:'Produtos Abaixo do Ponto de Ressuprimento',
+    desc:'SKUs com saldo atual abaixo do estoque mínimo configurado, indicando necessidade de reposição imediata.',
+    entidade:'estoque', status:'warn', registros:218, ultima:'17/05/2026 18:00',
+    proxima:'18/05/2026 18:00', agendado:true, periodo:'Diário',
+    condicao:'saldo_atual <= estoque_minimo',
+    campos:['SKU','Produto','Saldo Atual','Estoque Mínimo','Ponto Pedido'],
+    dados:[
+      ['SKU-0312','Camiseta Branca P','3','10','15'],
+      ['SKU-0891','Polo Azul M','1','8','12'],
+      ['SKU-1102','Bermuda Jeans G','0','5','8'],
+    ]
+  },
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let filtroEntidade = 'todos';
+let filtroStatus   = 'todos';
+let filtroBusca    = '';
+let modalRegraId   = null;
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  renderRulePills();
+  renderCatalog();
+});
+
+// ── RULE PILLS ────────────────────────────────────────────────────────────────
+function renderRulePills() {
+  const cont = document.getElementById('rulePills');
+  cont.innerHTML = RULES.map(r => `
+    <span class="rule-pill ${r.status}" title="${r.nome}" onclick="filtrarPorRegra('${r.id}')">
+      <span class="dot"></span>${r.id} ${r.nome}
+    </span>`).join('');
+}
+
+// ── CATALOG ───────────────────────────────────────────────────────────────────
+function renderCatalog() {
+  const cont = document.getElementById('reportCatalog');
+  const lista = REPORTS.filter(rep => {
+    const passaEnt    = filtroEntidade === 'todos' || rep.entidade === filtroEntidade;
+    const passaStatus = filtroStatus   === 'todos' || (filtroStatus === 'scheduled' ? rep.agendado : rep.status === filtroStatus);
+    const passaBusca  = filtroBusca === '' || rep.nome.toLowerCase().includes(filtroBusca.toLowerCase()) || rep.regra.toLowerCase().includes(filtroBusca.toLowerCase());
+    return passaEnt && passaStatus && passaBusca;
+  });
+
+  if (lista.length === 0) {
+    cont.innerHTML = `<div class="empty-state">
+      <svg width="48" height="48" fill="none" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke-width="1.5"/><polyline points="14 2 14 8 20 8" stroke-width="1.5"/></svg>
+      <p>Nenhum relatório encontrado com os filtros atuais.</p>
+    </div>`;
+    return;
+  }
+
+  cont.innerHTML = lista.map(rep => {
+    const regra = RULES.find(r => r.id === rep.regra) || {};
+    const entLabel = { produto:'Produto', pessoa:'Pessoa', compras:'Compras', estoque:'Estoque' }[rep.entidade] || rep.entidade;
+    const statusLabel = { error:'Crítico', warn:'Atenção', ok:'OK' }[rep.status] || 'Inativo';
+    const schLabel = rep.agendado
+      ? `<span class="schedule-info"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${rep.periodo} · próx: ${rep.proxima}</span>`
+      : `<span style="font-size:11px;color:var(--text-sub)">Execução manual</span>`;
+
+    return `
+    <div class="report-card" data-id="${rep.id}" data-entidade="${rep.entidade}" data-status="${rep.status}">
+      <div class="report-icon ${rep.status}">
+        ${iconSVG(rep.status)}
+      </div>
+      <div class="report-info">
+        <div class="report-title-row">
+          <span class="report-name">${rep.nome}</span>
+          <span class="report-rule-badge ${rep.status}">${rep.regra}</span>
+          <span class="entity-chip">${entLabel}</span>
+        </div>
+        <div class="report-desc">${rep.desc}</div>
+        <div style="margin-top:6px">${schLabel}</div>
+      </div>
+      <div class="report-stats">
+        <div class="report-stat">
+          <div class="report-stat-val ${rep.status}">${rep.registros}</div>
+          <div class="report-stat-lbl">registros</div>
+        </div>
+      </div>
+      <div class="report-meta" style="align-items:flex-end">
+        <span class="status-chip ${rep.status}"><span class="dot"></span>${statusLabel}</span>
+        <div class="report-time">Última: ${rep.ultima}</div>
+      </div>
+      <div class="report-actions">
+        <button class="btn btn-secondary btn-sm" onclick="abrirDetalhe('${rep.id}')">Ver</button>
+        <button class="btn btn-primary btn-sm" onclick="gerarRelatorio('${rep.id}', this)">
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.52"/></svg>
+          Gerar
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function iconSVG(status) {
+  if (status === 'error') return `<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+  if (status === 'warn')  return `<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+  return `<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`;
+}
+
+// ── FILTERS ───────────────────────────────────────────────────────────────────
+function filtrarEntidade(val, el) {
+  filtroEntidade = val;
+  el.closest('.filter-tabs').querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderCatalog();
+}
+
+function filtrarStatus(val, el) {
+  filtroStatus = val;
+  el.closest('.filter-tabs').querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderCatalog();
+}
+
+function filtrarBusca(val) {
+  filtroBusca = val;
+  renderCatalog();
+}
+
+function filtrarPorRegra(ruleId) {
+  const regra = RULES.find(r => r.id === ruleId);
+  if (!regra) return;
+  filtroEntidade = regra.entidade;
+  filtroBusca    = '';
+  filtroStatus   = 'todos';
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.filter-tabs').forEach(ft => {
+    const tabs = ft.querySelectorAll('.filter-tab');
+    tabs.forEach(t => {
+      if (t.textContent.trim().toLowerCase() === regra.entidade || t.textContent.trim() === 'Todos') {
+        // find exact match
+      }
+    });
+  });
+  renderCatalog();
+  toast('Filtrando por regra ' + ruleId, 'info');
+}
+
+// ── GERAR ─────────────────────────────────────────────────────────────────────
+function gerarRelatorio(id, btn) {
+  const original = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = `<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.52"/></svg> Gerando...`;
+  const rep = REPORTS.find(r => r.id === id);
+  setTimeout(() => {
+    btn.disabled = false;
+    btn.innerHTML = original;
+    const now = new Date();
+    const fmt = now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    if (rep) rep.ultima = fmt;
+    toast(`Relatório "${rep ? rep.nome : id}" gerado com sucesso`, 'success');
+    renderCatalog();
+  }, 1800);
+}
+
+function gerarTodos() {
+  toast('Gerando todos os relatórios...', 'info');
+  const btns = document.querySelectorAll('.report-card .btn-primary');
+  btns.forEach((btn, i) => setTimeout(() => btn.click(), i * 300));
+}
+
+function gerarDoModal() {
+  if (modalRegraId) {
+    fecharModalBtn();
+    setTimeout(() => {
+      const card = document.querySelector(`[data-id="${modalRegraId}"] .btn-primary`);
+      if (card) card.click();
+    }, 200);
+  }
+}
+
+function exportarTodos() {
+  toast('Exportando todos os relatórios para XLSX...', 'info');
+}
+
+// ── DETALHE ───────────────────────────────────────────────────────────────────
+function abrirDetalhe(id) {
+  const rep   = REPORTS.find(r => r.id === id);
+  const regra = RULES.find(r => r.id === rep.regra);
+  if (!rep) return;
+  modalRegraId = id;
+  document.getElementById('modalTitle').textContent = rep.nome;
+
+  const statusLabel = { error:'Crítico', warn:'Atenção', ok:'OK' }[rep.status] || 'Inativo';
+  const entLabel    = { produto:'Produto', pessoa:'Pessoa', compras:'Compras', estoque:'Estoque' }[rep.entidade] || rep.entidade;
+
+  const rows = rep.dados.map(row =>
+    `<tr>${row.map(c => `<td>${c}</td>`).join('')}</tr>`
+  ).join('');
+
+  const thHeaders = rep.campos.map(c => `<th>${c}</th>`).join('');
+
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-section-title">Regra de Negócio Vinculada</div>
+    <div class="modal-rule-box">
+      <div class="modal-rule-row">
+        <span class="modal-rule-key">ID da Regra</span>
+        <span class="modal-rule-val"><span class="report-rule-badge ${rep.status}">${rep.regra}</span></span>
+      </div>
+      <div class="modal-rule-row">
+        <span class="modal-rule-key">Entidade</span>
+        <span class="modal-rule-val"><span class="entity-chip">${entLabel}</span></span>
+      </div>
+      <div class="modal-rule-row">
+        <span class="modal-rule-key">Nome da Regra</span>
+        <span class="modal-rule-val">${regra ? regra.nome : rep.regra}</span>
+      </div>
+      <div class="modal-rule-row">
+        <span class="modal-rule-key">Condição</span>
+        <span class="modal-rule-val" style="font-family:monospace;font-size:12px;background:var(--bg);padding:3px 8px;border-radius:4px">${rep.condicao}</span>
+      </div>
+      <div class="modal-rule-row">
+        <span class="modal-rule-key">Severidade</span>
+        <span class="modal-rule-val"><span class="status-chip ${rep.status}"><span class="dot"></span>${statusLabel}</span></span>
+      </div>
+      <div class="modal-rule-row">
+        <span class="modal-rule-key">Agendamento</span>
+        <span class="modal-rule-val">${rep.agendado ? rep.periodo + ' · próxima: ' + (rep.proxima || '—') : 'Execução manual'}</span>
+      </div>
+      <div class="modal-rule-row">
+        <span class="modal-rule-key">Última Execução</span>
+        <span class="modal-rule-val">${rep.ultima}</span>
+      </div>
+    </div>
+    <div class="modal-section-title">Amostra de Dados — ${rep.registros} registro(s) encontrado(s)</div>
+    <div style="overflow-x:auto">
+      <table class="modal-table">
+        <thead><tr>${thHeaders}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div style="margin-top:10px;font-size:12px;color:var(--text-sub)">
+      * Exibindo amostra. Gere o relatório completo para exportar todos os registros.
+    </div>`;
+
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function fecharModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) fecharModalBtn();
+}
+
+function fecharModalBtn() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  modalRegraId = null;
+}
+
+// ── ERP SYNC ──────────────────────────────────────────────────────────────────
+function simularSync() {
+  const badge = document.getElementById('erpBadge');
+  const txt   = document.getElementById('erpBadgeText');
+  badge.classList.add('syncing');
+  txt.textContent = 'Sincronizando...';
+  setTimeout(() => {
+    badge.classList.remove('syncing');
+    txt.textContent = 'ERP Conectado';
+    toast('Sincronização com ERP concluída', 'success');
+  }, 2200);
+}
+
+// ── SIDEBAR ───────────────────────────────────────────────────────────────────
+const sidebar = document.getElementById('sidebar');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
+let sidebarPinned = localStorage.getItem('sidebar-pinned') === 'true';
+
+function applyPin() {
+  document.body.classList.toggle('sidebar-pinned', sidebarPinned);
+  const btn = document.getElementById('pinBtn');
+  if (btn) btn.classList.toggle('pinned', sidebarPinned);
+  if (sidebarPinned) { sidebar.classList.add('open'); sidebarOverlay.classList.remove('visible'); }
+  else { sidebar.classList.remove('open'); }
+}
+function togglePin() {
+  sidebarPinned = !sidebarPinned;
+  localStorage.setItem('sidebar-pinned', sidebarPinned);
+  applyPin();
+}
+function toggleSidebar() {
+  if (sidebarPinned) return;
+  const open = sidebar.classList.toggle('open');
+  sidebarOverlay.classList.toggle('visible', open);
+}
+
+const btnGestao = document.getElementById('btnGestaoOp');
+const submenuGestao = document.getElementById('submenuGestaoOp');
+if (btnGestao) {
+  btnGestao.addEventListener('click', () => {
+    const open = submenuGestao.classList.toggle('open');
+    btnGestao.classList.toggle('open', open);
+    btnGestao.setAttribute('aria-expanded', open);
+  });
+}
+applyPin();
+
+/* ── PROFILE DROPDOWN ── */
+const btnProfile  = document.getElementById('btnProfile');
+const dropProfile = document.getElementById('dropdownProfile');
+btnProfile.addEventListener('click', e => { e.stopPropagation(); const o = dropProfile.classList.toggle('open'); btnProfile.setAttribute('aria-expanded', o); });
+document.addEventListener('click', () => { dropProfile.classList.remove('open'); btnProfile.setAttribute('aria-expanded', 'false'); });
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast ${type} show`;
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>

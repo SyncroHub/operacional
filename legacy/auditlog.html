@@ -1,0 +1,704 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SyncroHUB - Audit Log</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy:        #1a3068;
+      --navy-dark:   #0f244f;
+      --green:       #2dbf7e;
+      --green-dark:  #22a568;
+      --bg:          #f8f9fa;
+      --white:       #ffffff;
+      --border:      #dee2e6;
+      --text-main:   #1a3068;
+      --text-sub:    #6c757d;
+      --sidebar-w:   250px;
+      --header-h:    64px;
+      --shadow-card: 0 4px 12px rgba(26,48,104,0.10);
+      --radius:      0.75rem;
+      --error:       #dc3545;
+      --warn:        #fd7e14;
+      --ok:          #2dbf7e;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; font-size: 16px; line-height: 1.5; color: var(--text-main); background: var(--bg); }
+    *:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    .app { display: flex; min-height: 100vh; }
+
+    /* ══ SIDEBAR ══ */
+    .sidebar { width: var(--sidebar-w); background: var(--navy); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; z-index: 200; transform: translateX(-100%); transition: transform 0.28s cubic-bezier(.4,0,.2,1); }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 1.5rem 1.25rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .sidebar-logo-text { font-size: 1.25rem; font-weight: 700; background: linear-gradient(135deg, #fff 0%, var(--green) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: -0.3px; }
+    .sidebar-logo-text span { font-weight: 400; }
+    .sidebar-nav { flex: 1; padding: 1rem 0; list-style: none; overflow-y: auto; }
+    .sidebar-nav li a { display: flex; align-items: center; gap: 12px; padding: 14px 20px; text-decoration: none; font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.72); border-left: 3px solid transparent; transition: background 0.18s, color 0.18s, border-color 0.18s; }
+    .sidebar-nav li a svg { stroke: rgba(255,255,255,0.55); transition: stroke 0.18s; }
+    .sidebar-nav li a:hover { background: rgba(255,255,255,0.07); color: #fff; }
+    .sidebar-nav li a:hover svg { stroke: #fff; }
+    .sidebar-nav li.active a { background: rgba(45,191,126,0.14); color: var(--green); border-left-color: var(--green); font-weight: 600; }
+    .sidebar-nav li.active a svg { stroke: var(--green); }
+    .sidebar-group-btn { display: flex; align-items: center; gap: 12px; padding: 14px 20px; width: 100%; background: none; border: none; border-left: 3px solid transparent; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.72); cursor: pointer; transition: background 0.18s, color 0.18s; text-align: left; }
+    .sidebar-group-btn svg { stroke: rgba(255,255,255,0.55); transition: stroke 0.18s; }
+    .sidebar-group-btn:hover { background: rgba(255,255,255,0.07); color: #fff; }
+    .sidebar-group-btn:hover svg { stroke: #fff; }
+    .sidebar-group-btn.open { background: rgba(45,191,126,0.10); color: #fff; border-left-color: rgba(45,191,126,0.5); }
+    .sidebar-group-btn.open svg { stroke: var(--green); }
+    .chevron { margin-left: auto; flex-shrink: 0; transition: transform 0.22s; }
+    .sidebar-group-btn.open .chevron { transform: rotate(180deg); }
+    .sidebar-submenu { list-style: none; overflow: hidden; max-height: 0; transition: max-height 0.28s cubic-bezier(.4,0,.2,1); }
+    .sidebar-submenu.open { max-height: 400px; }
+    .sidebar-submenu li a { display: flex; align-items: center; gap: 10px; padding: 11px 20px 11px 44px; text-decoration: none; font-size: 13px; font-weight: 400; color: rgba(255,255,255,0.60); border-left: 3px solid transparent; transition: background 0.15s, color 0.15s; }
+    .sidebar-submenu li a svg { stroke: rgba(255,255,255,0.40); transition: stroke 0.15s; }
+    .sidebar-submenu li a:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.90); }
+    .sidebar-submenu li a:hover svg { stroke: rgba(255,255,255,0.75); }
+    .sidebar-submenu li.active a { background: rgba(45,191,126,0.12); color: var(--green); border-left-color: var(--green); font-weight: 500; }
+    .sidebar-submenu li.active a svg { stroke: var(--green); }
+    .sidebar-footer { padding: 1rem 1.25rem; border-top: 1px solid rgba(255,255,255,0.08); }
+    .sidebar-footer a { display: flex; align-items: center; gap: 10px; color: rgba(255,255,255,0.55); text-decoration: none; font-size: 13px; padding: 8px 0; }
+    .sidebar-footer a:hover { color: #fff; }
+
+    /* ══ MAIN ══ */
+    .main { margin-top: var(--header-h); width: 100%; }
+
+    /* ── HEADER ── */
+    .header { height: var(--header-h); background: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 1rem; padding: 0 1.5rem; position: fixed; top: 0; left: 0; right: 0; z-index: 100; transition: left 0.28s cubic-bezier(.4,0,.2,1); }
+    .header-menu-btn { background: none; border: none; cursor: pointer; padding: 6px; border-radius: 6px; display: flex; align-items: center; color: var(--navy); transition: background 0.18s; }
+    .header-menu-btn:hover { background: var(--bg); }
+    .header-brand { font-size: 1.1rem; font-weight: 700; color: var(--navy); text-decoration: none; flex-shrink: 0; }
+    .header-breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-sub); }
+    .header-breadcrumb .sep { opacity: 0.4; }
+    .header-spacer { flex: 1; }
+    .header-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    .btn-icon { position: relative; background: none; border: none; cursor: pointer; padding: 8px; border-radius: 8px; display: flex; align-items: center; color: var(--text-sub); transition: background 0.18s, color 0.18s; }
+    .btn-icon:hover { background: var(--bg); color: var(--navy); }
+    .badge { position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; background: var(--green); color: #fff; font-size: 10px; font-weight: 700; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .profile-wrap { position: relative; }
+    .btn-profile { display: flex; align-items: center; gap: 8px; background: none; border: none; cursor: pointer; padding: 4px 8px; border-radius: 8px; transition: background 0.18s; }
+    .btn-profile:hover { background: var(--bg); }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--navy) 0%, var(--green) 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+    .profile-name { font-size: 14px; font-weight: 500; color: var(--text-main); white-space: nowrap; }
+    .dropdown-menu { position: absolute; top: calc(100% + 8px); right: 0; min-width: 160px; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,0.12); padding: 6px 0; display: none; z-index: 300; }
+    .dropdown-menu.open { display: block; }
+    .dropdown-menu a { display: flex; align-items: center; gap: 10px; padding: 10px 16px; font-size: 14px; color: var(--text-main); text-decoration: none; transition: background 0.15s; }
+    .dropdown-menu a:hover { background: var(--bg); }
+    .dropdown-menu a.danger { color: #dc3545; }
+    .dropdown-menu hr { border: none; border-top: 1px solid var(--border); margin: 4px 0; }
+
+    /* ══ CONTENT ══ */
+    .content { flex: 1; padding: 2rem 1.5rem; max-width: 1440px; width: 100%; margin: 0 auto; }
+    .page-title { font-size: 32px; font-weight: 700; line-height: 1.2; color: var(--text-main); margin-bottom: 0.25rem; }
+    .page-sub { font-size: 14px; color: var(--text-sub); margin-bottom: 2rem; }
+
+    /* ── Cards métricas ── */
+    .cards-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1.75rem; }
+    @media (min-width: 540px)  { .cards-grid { grid-template-columns: repeat(2,1fr); } }
+    @media (min-width: 900px)  { .cards-grid { grid-template-columns: repeat(5,1fr); } }
+    .card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-card); padding: 1rem 1.25rem; }
+    .metric-card { display: flex; align-items: flex-start; gap: 0.875rem; }
+    .metric-icon { width: 40px; height: 40px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .metric-icon.navy   { background: rgba(26,48,104,0.10); }
+    .metric-icon.green  { background: rgba(45,191,126,0.12); }
+    .metric-icon.red    { background: rgba(220,53,69,0.10); }
+    .metric-icon.warn   { background: rgba(253,126,20,0.12); }
+    .metric-icon.purple { background: rgba(124,58,237,0.10); }
+    .metric-body { flex: 1; }
+    .metric-label { font-size: 11px; font-weight: 600; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 2px; }
+    .metric-value { font-size: 24px; font-weight: 700; color: var(--text-main); line-height: 1.2; }
+    .metric-sub { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+
+    /* ── Barra de filtros ── */
+    .filter-bar { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: flex-end; gap: 1rem; flex-wrap: wrap; box-shadow: var(--shadow-card); }
+    .filter-group { display: flex; flex-direction: column; gap: 4px; }
+    .filter-label { font-size: 11px; font-weight: 600; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.4px; }
+    .filter-select { padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 7px; font-family: 'Inter',sans-serif; font-size: 13px; color: var(--text-main); background: var(--bg); outline: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236c757d' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; padding-right: 28px; cursor: pointer; transition: border-color 0.2s; min-width: 140px; }
+    .filter-select:focus { border-color: var(--green); background-color: var(--white); }
+    .filter-input { padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 7px; font-family: 'Inter',sans-serif; font-size: 13px; color: var(--text-main); background: var(--bg); outline: none; transition: border-color 0.2s; min-width: 130px; }
+    .filter-input:focus { border-color: var(--green); background: var(--white); }
+    .filter-actions { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+    .btn-filter { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; border: none; font-family: 'Inter',sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: background 0.18s, filter 0.18s; white-space: nowrap; }
+    .btn-filter.apply   { background: linear-gradient(135deg,var(--navy) 0%,#2a4a9a 100%); color: #fff; }
+    .btn-filter.apply:hover { filter: brightness(1.1); }
+    .btn-filter.reset   { background: var(--bg); border: 1.5px solid var(--border); color: var(--text-sub); }
+    .btn-filter.reset:hover { border-color: var(--navy); color: var(--navy); }
+    .btn-filter.export  { background: rgba(45,191,126,0.10); border: 1.5px solid rgba(45,191,126,0.3); color: var(--green-dark); font-weight: 600; }
+    .btn-filter.export:hover { background: rgba(45,191,126,0.2); }
+
+    /* ── Tabela ── */
+    .table-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-card); overflow: hidden; }
+    .table-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 0.875rem 1.25rem; border-bottom: 1px solid var(--border); gap: 12px; flex-wrap: wrap; }
+    .table-toolbar-left { font-size: 13px; font-weight: 500; color: var(--text-sub); }
+    .table-toolbar-left strong { color: var(--text-main); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead tr { border-bottom: 2px solid var(--border); background: rgba(248,249,250,0.8); }
+    th { padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 700; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; cursor: pointer; user-select: none; transition: color 0.15s; }
+    th:hover { color: var(--navy); }
+    th .sort-icon { display: inline-block; margin-left: 4px; opacity: 0.4; font-size: 10px; }
+    th.sorted .sort-icon { opacity: 1; color: var(--green); }
+    td { padding: 10px 14px; border-bottom: 1px solid #f1f3f5; vertical-align: middle; white-space: nowrap; }
+    tbody tr { transition: background 0.12s; }
+    tbody tr:hover { background: #f8faff; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* Action badges */
+    .action-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .action-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .action-badge.login    { background: rgba(45,191,126,0.12);  color: #1a7a52; }
+    .action-badge.logout   { background: rgba(108,117,125,0.12); color: #495057; }
+    .action-badge.export   { background: rgba(26,48,104,0.10);   color: var(--navy); }
+    .action-badge.config   { background: rgba(253,126,20,0.12);  color: #b55a07; }
+    .action-badge.fail     { background: rgba(220,53,69,0.10);   color: #842029; }
+    .action-badge.sync     { background: rgba(13,202,240,0.10);  color: #087990; }
+    .action-badge.view     { background: rgba(124,58,237,0.10);  color: #6d28d9; }
+
+    /* Severity dot */
+    .sev { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; }
+    .sev-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .sev-dot.high   { background: var(--error); }
+    .sev-dot.medium { background: var(--warn); }
+    .sev-dot.low    { background: var(--green); }
+    .sev-dot.info   { background: #0dcaf0; }
+
+    /* IP mono */
+    .ip-mono { font-family: 'Courier New', monospace; font-size: 12px; color: var(--text-sub); }
+
+    /* Paginação */
+    .pagination { display: flex; align-items: center; justify-content: space-between; padding: 0.875rem 1.25rem; border-top: 1px solid var(--border); gap: 12px; flex-wrap: wrap; }
+    .pagination-info { font-size: 13px; color: var(--text-sub); }
+    .pagination-btns { display: flex; gap: 4px; }
+    .btn-page { min-width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--border); border-radius: 7px; background: var(--white); font-family: 'Inter',sans-serif; font-size: 13px; font-weight: 500; color: var(--text-sub); cursor: pointer; transition: all 0.15s; padding: 0 6px; }
+    .btn-page:hover:not(:disabled) { border-color: var(--navy); color: var(--navy); }
+    .btn-page.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .btn-page:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Empty state */
+    .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-sub); }
+    .empty-state svg { margin: 0 auto 12px; display: block; stroke: #dee2e6; }
+
+    /* Overlay */
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 199; }
+    .sidebar-overlay.visible { display: block; }
+    .sidebar-pin-btn { background: none; border: none; cursor: pointer; padding: 4px; border-radius: 4px; color: rgba(255,255,255,0.35); margin-left: auto; transition: color 0.18s; display: flex; align-items: center; flex-shrink: 0; }
+    .sidebar-pin-btn:hover { color: rgba(255,255,255,0.75); }
+    .sidebar-pin-btn.pinned { color: var(--green); }
+    body.sidebar-pinned .sidebar { transform: translateX(0); }
+    body.sidebar-pinned .sidebar-overlay { display: none !important; }
+    body.sidebar-pinned .header { left: var(--sidebar-w); }
+    body.sidebar-pinned .main { margin-left: var(--sidebar-w); }
+
+    /* Toast */
+    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--navy); color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 10px; z-index: 500; transform: translateY(80px); opacity: 0; transition: all 0.3s cubic-bezier(.4,0,.2,1); }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast svg { stroke: var(--green); flex-shrink: 0; }
+
+    @media (max-width: 480px) { .profile-name { display: none; } .header-search { max-width: 140px; } .page-title { font-size: 22px; } }
+
+    /* ── Mobile extras ── */
+    @media (max-width: 700px) { .content { padding: 1rem; } }
+    @media (max-width: 480px) {
+      .erp-badge span:last-child { display: none; }
+      .header { padding: 0 0.75rem; gap: 0.5rem; }
+      .header-actions { gap: 4px; }
+      .table-toolbar { flex-direction: column; align-items: flex-start; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ══ SIDEBAR ══ -->
+  <nav class="sidebar" id="sidebar" aria-label="Menu principal">
+    <div class="sidebar-logo">
+      <span class="sidebar-logo-text">Syncro<span>hub</span></span>
+      <button class="sidebar-pin-btn" id="pinBtn" onclick="togglePin()" title="Fixar menu lateral">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V17z"/></svg>
+      </button>
+    </div>
+    <ul class="sidebar-nav" role="list">
+
+      <li>
+        <a href="dashboard.html">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Dashboard
+        </a>
+      </li>
+
+      <li class="nav-group">
+        <button class="sidebar-group-btn " id="btnGestaoOp" aria-expanded="false" aria-controls="submenuGestaoOp">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Gestão Operacional
+          <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <ul class="sidebar-submenu " id="submenuGestaoOp">
+          <li>
+            <a href="compras.html">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              Compras
+            </a>
+          </li>
+          <li>
+            <a href="pessoa.html">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Pessoa
+            </a>
+          </li>
+          <li>
+            <a href="produto.html">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+              Produtos
+            </a>
+          </li>
+          <li>
+            <a href="balanco.html">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+              Balanço
+            </a>
+          </li>
+        </ul>
+      </li>
+
+      <li>
+        <a href="analise.html">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Análise &amp; Inteligência
+        </a>
+      </li>
+
+      <li>
+        <a href="relatorios.html">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Relatórios
+        </a>
+      </li>
+
+      <li>
+        <a href="rule_builder.html">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          Regras de Negócio
+        </a>
+      </li>
+
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="configuracoes.html">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Configurações
+      </a>
+      <a href="usuarios.html">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Acessos &amp; Segurança
+      </a>
+      <a href="login.html">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sair
+      </a>
+    </div>
+  </nav>
+
+  <!-- ══ MAIN ══ -->
+  <main class="main">
+    <header class="header">
+      <button class="header-menu-btn" id="menuBtn" onclick="toggleSidebar()" aria-label="Menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a class="header-brand" href="dashboard.html">SyncroHUB</a>
+      <div class="header-breadcrumb"><span class="sep">/</span><span>Audit Log</span></div>
+      <div class="header-actions">
+        <button class="btn-icon" aria-label="Notificações">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="badge">4</span>
+        </button>
+        <div class="profile-wrap">
+          <button class="btn-profile" id="btnProfile" aria-label="Menu do perfil" aria-expanded="false" aria-haspopup="true">
+            <div class="avatar">JS</div>
+            <span class="profile-name">João Silva</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6c757d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="dropdown-menu" id="dropdownProfile" role="menu">
+            <a href="perfil.html" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Perfil</a>
+            <a href="configuracoes.html" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Configurações</a>
+            <hr/>
+            <a href="login.html" class="danger" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <section class="content" aria-label="Audit Log">
+      <h1 class="page-title">Audit Log</h1>
+      <p class="page-sub">Registro imutável de todas as ações realizadas na plataforma — acessos, exportações, alterações de configuração e eventos de segurança.</p>
+
+      <!-- CARDS MÉTRICAS -->
+      <div class="cards-grid" id="statsGrid">
+        <div class="card metric-card">
+          <div class="metric-icon navy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a3068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+          <div class="metric-body"><p class="metric-label">Total de Eventos</p><p class="metric-value" id="statTotal">—</p><p class="metric-sub" id="statPeriodo">Últimos 90 dias</p></div>
+        </div>
+        <div class="card metric-card">
+          <div class="metric-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2dbf7e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg></div>
+          <div class="metric-body"><p class="metric-label">Logins / Logouts</p><p class="metric-value" id="statLogins">—</p><p class="metric-sub">Acessos autenticados</p></div>
+        </div>
+        <div class="card metric-card">
+          <div class="metric-icon purple"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+          <div class="metric-body"><p class="metric-label">Exportações</p><p class="metric-value" id="statExports">—</p><p class="metric-sub">Arquivos gerados</p></div>
+        </div>
+        <div class="card metric-card">
+          <div class="metric-icon warn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fd7e14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+          <div class="metric-body"><p class="metric-label">Alterações Config.</p><p class="metric-value" id="statConfigs">—</p><p class="metric-sub">Mudanças de parâmetro</p></div>
+        </div>
+        <div class="card metric-card">
+          <div class="metric-icon red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div class="metric-body"><p class="metric-label">Falhas de Acesso</p><p class="metric-value" id="statFails">—</p><p class="metric-sub">Tentativas bloqueadas</p></div>
+        </div>
+      </div>
+
+      <!-- FILTROS -->
+      <div class="filter-bar">
+        <div class="filter-group">
+          <label class="filter-label">Tipo de Ação</label>
+          <select class="filter-select" id="filterAction">
+            <option value="">Todos</option>
+            <option value="login">Login</option>
+            <option value="logout">Logout</option>
+            <option value="export">Exportação</option>
+            <option value="config">Config. alterada</option>
+            <option value="fail">Falha de acesso</option>
+            <option value="sync">Sincronização</option>
+            <option value="view">Visualização</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Usuário</label>
+          <select class="filter-select" id="filterUser">
+            <option value="">Todos</option>
+            <option value="joao.silva">joao.silva</option>
+            <option value="maria.souza">maria.souza</option>
+            <option value="carlos.ramos">carlos.ramos</option>
+            <option value="desconhecido">desconhecido</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Severidade</label>
+          <select class="filter-select" id="filterSev">
+            <option value="">Todas</option>
+            <option value="high">Alta</option>
+            <option value="medium">Média</option>
+            <option value="low">Baixa</option>
+            <option value="info">Info</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">De</label>
+          <input type="date" class="filter-input" id="filterFrom" value="2026-04-12" />
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Até</label>
+          <input type="date" class="filter-input" id="filterTo" value="2026-05-12" />
+        </div>
+        <div class="filter-actions">
+          <button class="btn-filter reset" onclick="resetFiltros()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-5.1L1 10"/></svg>
+            Limpar
+          </button>
+          <button class="btn-filter apply" onclick="aplicarFiltros()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            Filtrar
+          </button>
+          <button class="btn-filter export" onclick="exportarCSV()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Exportar CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- TABELA -->
+      <div class="table-card">
+        <div class="table-toolbar">
+          <span class="table-toolbar-left">Exibindo <strong id="countVisible">—</strong> de <strong id="countTotal">—</strong> eventos</span>
+          <span style="font-size:12px;color:var(--text-sub);display:flex;align-items:center;gap:5px">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Logs imutáveis — somente leitura
+          </span>
+        </div>
+        <div class="table-wrap">
+          <table aria-label="Tabela de eventos de auditoria">
+            <thead>
+              <tr>
+                <th onclick="sortBy('dt')" data-col="dt">Data / Hora <span class="sort-icon">↕</span></th>
+                <th onclick="sortBy('user')" data-col="user">Usuário <span class="sort-icon">↕</span></th>
+                <th onclick="sortBy('action')" data-col="action">Ação <span class="sort-icon">↕</span></th>
+                <th onclick="sortBy('sev')" data-col="sev">Severidade <span class="sort-icon">↕</span></th>
+                <th>IP de Origem</th>
+                <th>Módulo</th>
+                <th>Detalhe</th>
+                <th>Dispositivo</th>
+              </tr>
+            </thead>
+            <tbody id="logBody"></tbody>
+          </table>
+          <div class="empty-state" id="emptyState" style="display:none">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <p style="margin-top:8px">Nenhum evento encontrado para os filtros selecionados.</p>
+          </div>
+        </div>
+        <div class="pagination" id="paginationBar">
+          <span class="pagination-info" id="pageInfo"></span>
+          <div class="pagination-btns" id="pageBtns"></div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<div class="toast" id="toast">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+/* ══ DADOS MOCK ══ */
+const LOGS = [
+  { id:1,  dt:'12/05/2026 08:41', user:'joao.silva',   action:'login',  sev:'low',    ip:'192.168.1.45',  modulo:'Autenticação',  detalhe:'Login bem-sucedido',                       device:'Chrome 124 / Win 11' },
+  { id:2,  dt:'12/05/2026 08:30', user:'joao.silva',   action:'export', sev:'low',    ip:'192.168.1.45',  modulo:'Relatórios',    detalhe:'Conformidade Fiscal — 47 registros',       device:'Chrome 124 / Win 11' },
+  { id:3,  dt:'12/05/2026 08:15', user:'joao.silva',   action:'view',   sev:'info',   ip:'192.168.1.45',  modulo:'Produto',       detalhe:'Listagem de produtos com erros',           device:'Chrome 124 / Win 11' },
+  { id:4,  dt:'11/05/2026 17:52', user:'joao.silva',   action:'config', sev:'medium', ip:'192.168.1.45',  modulo:'Configurações', detalhe:'Intervalo de sincronização: 2h → 1h',      device:'Chrome 124 / Win 11' },
+  { id:5,  dt:'11/05/2026 17:48', user:'maria.souza',  action:'logout', sev:'low',    ip:'192.168.1.60',  modulo:'Autenticação',  detalhe:'Sessão expirada por inatividade',          device:'Firefox 125 / Win 11' },
+  { id:6,  dt:'11/05/2026 17:20', user:'maria.souza',  action:'export', sev:'low',    ip:'192.168.1.60',  modulo:'Pessoa',        detalhe:'Cadastro Pessoal Incompleto — 23 linhas',  device:'Firefox 125 / Win 11' },
+  { id:7,  dt:'11/05/2026 16:05', user:'maria.souza',  action:'view',   sev:'info',   ip:'192.168.1.60',  modulo:'Pessoa',        detalhe:'Visualizou CPF de WANDA DE CAMPOS (cod 50)',device:'Firefox 125 / Win 11' },
+  { id:8,  dt:'11/05/2026 09:03', user:'desconhecido', action:'fail',   sev:'high',   ip:'187.45.200.12', modulo:'Autenticação',  detalhe:'5 tentativas — conta bloqueada 15 min',    device:'Bot / desconhecido' },
+  { id:9,  dt:'11/05/2026 08:58', user:'desconhecido', action:'fail',   sev:'high',   ip:'187.45.200.12', modulo:'Autenticação',  detalhe:'2 tentativas falhas — IP suspeito',         device:'cURL 7.88 / Linux' },
+  { id:10, dt:'11/05/2026 08:30', user:'joao.silva',   action:'login',  sev:'low',    ip:'192.168.1.45',  modulo:'Autenticação',  detalhe:'Login bem-sucedido',                       device:'Chrome 124 / Win 11' },
+  { id:11, dt:'10/05/2026 18:00', user:'carlos.ramos', action:'login',  sev:'low',    ip:'10.0.4.22',     modulo:'Autenticação',  detalhe:'Primeiro login do dia',                    device:'Edge 124 / Win 10' },
+  { id:12, dt:'10/05/2026 17:55', user:'carlos.ramos', action:'view',   sev:'info',   ip:'10.0.4.22',     modulo:'Relatórios',    detalhe:'Visualizou relatório de Pendências Web',   device:'Edge 124 / Win 10' },
+  { id:13, dt:'10/05/2026 14:22', user:'joao.silva',   action:'config', sev:'medium', ip:'192.168.1.45',  modulo:'Configurações', detalhe:'Política de senha: expiração 60d → 90d',   device:'Chrome 124 / Win 11' },
+  { id:14, dt:'10/05/2026 11:10', user:'joao.silva',   action:'sync',   sev:'info',   ip:'192.168.1.45',  modulo:'Totvs',         detalhe:'Sincronização manual — 312 produtos',      device:'Chrome 124 / Win 11' },
+  { id:15, dt:'10/05/2026 08:01', user:'joao.silva',   action:'login',  sev:'low',    ip:'192.168.1.45',  modulo:'Autenticação',  detalhe:'Login bem-sucedido',                       device:'Chrome 124 / Win 11' },
+  { id:16, dt:'09/05/2026 19:30', user:'maria.souza',  action:'export', sev:'low',    ip:'192.168.1.60',  modulo:'Relatórios',    detalhe:'Classificações E-commerce — 89 registros', device:'Firefox 125 / Win 11' },
+  { id:17, dt:'09/05/2026 17:00', user:'maria.souza',  action:'logout', sev:'low',    ip:'192.168.1.60',  modulo:'Autenticação',  detalhe:'Logout manual',                            device:'Firefox 125 / Win 11' },
+  { id:18, dt:'09/05/2026 08:45', user:'maria.souza',  action:'login',  sev:'low',    ip:'192.168.1.60',  modulo:'Autenticação',  detalhe:'Login bem-sucedido com 2FA',               device:'Firefox 125 / Win 11' },
+  { id:19, dt:'08/05/2026 10:05', user:'joao.silva',   action:'config', sev:'high',   ip:'192.168.1.45',  modulo:'Configurações', detalhe:'IP whitelist ativada — novo IP adicionado', device:'Chrome 124 / Win 11' },
+  { id:20, dt:'08/05/2026 09:55', user:'joao.silva',   action:'config', sev:'medium', ip:'192.168.1.45',  modulo:'Configurações', detalhe:'Usuário carlos.ramos convidado (Visualizador)',device:'Chrome 124 / Win 11' },
+  { id:21, dt:'07/05/2026 15:30', user:'joao.silva',   action:'sync',   sev:'info',   ip:'192.168.1.45',  modulo:'Totvs',         detalhe:'Sincronização automática — 10 pessoas novas',device:'Sistema / cron' },
+  { id:22, dt:'07/05/2026 09:00', user:'joao.silva',   action:'login',  sev:'low',    ip:'192.168.1.45',  modulo:'Autenticação',  detalhe:'Login bem-sucedido',                       device:'Chrome 124 / Win 11' },
+  { id:23, dt:'06/05/2026 16:20', user:'carlos.ramos', action:'view',   sev:'info',   ip:'10.0.4.22',     modulo:'Produto',       detalhe:'Visualizou PADUA 20 — detalhe expandido',  device:'Edge 124 / Win 10' },
+  { id:24, dt:'06/05/2026 14:00', user:'carlos.ramos', action:'login',  sev:'low',    ip:'10.0.4.22',     modulo:'Autenticação',  detalhe:'Login bem-sucedido',                       device:'Edge 124 / Win 10' },
+  { id:25, dt:'05/05/2026 11:11', user:'desconhecido', action:'fail',   sev:'high',   ip:'201.32.100.5',  modulo:'Autenticação',  detalhe:'3 tentativas — IP bloqueado 30 min',       device:'Python-requests' },
+];
+
+const SEV_ORDER = { high:0, medium:1, low:2, info:3 };
+let filteredLogs = [...LOGS];
+let sortCol = 'dt';
+let sortAsc = false;
+let page = 1;
+const PER_PAGE = 10;
+
+/* ── Stats ── */
+function calcStats(data) {
+  document.getElementById('statTotal').textContent   = data.length;
+  document.getElementById('statLogins').textContent  = data.filter(l => l.action==='login' || l.action==='logout').length;
+  document.getElementById('statExports').textContent = data.filter(l => l.action==='export').length;
+  document.getElementById('statConfigs').textContent = data.filter(l => l.action==='config').length;
+  document.getElementById('statFails').textContent   = data.filter(l => l.action==='fail').length;
+}
+
+/* ── Render ── */
+const actionLabel = { login:'Login', logout:'Logout', export:'Exportação', config:'Config.', fail:'Falha', sync:'Sync', view:'Visualização' };
+const sevLabel    = { high:'Alta', medium:'Média', low:'Baixa', info:'Info' };
+
+function renderTable() {
+  const body  = document.getElementById('logBody');
+  const empty = document.getElementById('emptyState');
+  const start = (page - 1) * PER_PAGE;
+  const slice = filteredLogs.slice(start, start + PER_PAGE);
+
+  document.getElementById('countVisible').textContent = filteredLogs.length === 0 ? '0' : `${start+1}–${Math.min(start+PER_PAGE, filteredLogs.length)}`;
+  document.getElementById('countTotal').textContent   = filteredLogs.length;
+
+  if (filteredLogs.length === 0) { body.innerHTML = ''; empty.style.display = ''; renderPagination(); return; }
+  empty.style.display = 'none';
+
+  body.innerHTML = slice.map(l => `
+    <tr>
+      <td style="font-size:12px;color:var(--text-sub);font-family:'Courier New',monospace;white-space:nowrap">${l.dt}</td>
+      <td><strong style="font-size:13px">${l.user}</strong></td>
+      <td><span class="action-badge ${l.action}">${actionLabel[l.action]||l.action}</span></td>
+      <td><span class="sev"><span class="sev-dot ${l.sev}"></span>${sevLabel[l.sev]||l.sev}</span></td>
+      <td><span class="ip-mono">${l.ip}</span></td>
+      <td><span style="font-size:12px;background:rgba(26,48,104,0.07);padding:2px 8px;border-radius:5px;color:var(--navy);font-weight:500">${l.modulo}</span></td>
+      <td style="max-width:260px;white-space:normal;font-size:12px;color:var(--text-sub)">${l.detalhe}</td>
+      <td style="font-size:11px;color:#adb5bd">${l.device}</td>
+    </tr>`).join('');
+
+  renderPagination();
+}
+
+function renderPagination() {
+  const total = Math.ceil(filteredLogs.length / PER_PAGE) || 1;
+  document.getElementById('pageInfo').textContent = `Página ${page} de ${total}`;
+  const btns = document.getElementById('pageBtns');
+  let html = `<button class="btn-page" onclick="goPage(${page-1})" ${page<=1?'disabled':''}>‹</button>`;
+  for (let i=1; i<=total; i++) {
+    if (total <= 7 || Math.abs(i-page) <= 2 || i===1 || i===total) {
+      html += `<button class="btn-page ${i===page?'active':''}" onclick="goPage(${i})">${i}</button>`;
+    } else if (Math.abs(i-page) === 3) {
+      html += `<button class="btn-page" disabled>…</button>`;
+    }
+  }
+  html += `<button class="btn-page" onclick="goPage(${page+1})" ${page>=total?'disabled':''}>›</button>`;
+  btns.innerHTML = html;
+}
+
+function goPage(p) {
+  const total = Math.ceil(filteredLogs.length / PER_PAGE) || 1;
+  if (p < 1 || p > total) return;
+  page = p;
+  renderTable();
+  document.querySelector('.table-card').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+/* ── Filtros ── */
+function aplicarFiltros() {
+  const action  = document.getElementById('filterAction').value;
+  const user    = document.getElementById('filterUser').value;
+  const sev     = document.getElementById('filterSev').value;
+  const from    = document.getElementById('filterFrom').value;
+  const to      = document.getElementById('filterTo').value;
+  const q       = document.getElementById('searchInput').value.toLowerCase();
+
+  filteredLogs = LOGS.filter(l => {
+    if (action && l.action !== action) return false;
+    if (user   && l.user   !== user)   return false;
+    if (sev    && l.sev    !== sev)    return false;
+    if (q && ![l.user, l.ip, l.detalhe, l.modulo, l.device].join(' ').toLowerCase().includes(q)) return false;
+    if (from || to) {
+      const parts = l.dt.split(' ')[0].split('/');
+      const d = `${parts[2]}-${parts[1]}-${parts[0]}`;
+      if (from && d < from) return false;
+      if (to   && d > to)   return false;
+    }
+    return true;
+  });
+
+  sortData();
+  page = 1;
+  calcStats(filteredLogs);
+  renderTable();
+}
+
+function resetFiltros() {
+  document.getElementById('filterAction').value = '';
+  document.getElementById('filterUser').value   = '';
+  document.getElementById('filterSev').value    = '';
+  document.getElementById('filterFrom').value   = '2026-04-12';
+  document.getElementById('filterTo').value     = '2026-05-12';
+  document.getElementById('searchInput').value  = '';
+  filteredLogs = [...LOGS];
+  sortData();
+  page = 1;
+  calcStats(filteredLogs);
+  renderTable();
+}
+
+/* ── Ordenação ── */
+function sortBy(col) {
+  if (sortCol === col) { sortAsc = !sortAsc; } else { sortCol = col; sortAsc = false; }
+  document.querySelectorAll('th[data-col]').forEach(th => th.classList.remove('sorted'));
+  const thEl = document.querySelector(`th[data-col="${col}"]`);
+  if (thEl) { thEl.classList.add('sorted'); thEl.querySelector('.sort-icon').textContent = sortAsc ? '↑' : '↓'; }
+  sortData();
+  renderTable();
+}
+
+function sortData() {
+  filteredLogs.sort((a, b) => {
+    let va, vb;
+    if (sortCol === 'sev')    { va = SEV_ORDER[a.sev]||99; vb = SEV_ORDER[b.sev]||99; }
+    else if (sortCol === 'dt'){ va = a.id; vb = b.id; }
+    else                       { va = (a[sortCol]||'').toLowerCase(); vb = (b[sortCol]||'').toLowerCase(); }
+    if (va < vb) return sortAsc ? -1 : 1;
+    if (va > vb) return sortAsc ?  1 : -1;
+    return 0;
+  });
+}
+
+/* ── Exportar CSV ── */
+function exportarCSV() {
+  const sep = ';';
+  const cols = ['ID','Data/Hora','Usuário','Ação','Severidade','IP','Módulo','Detalhe','Dispositivo'];
+  const rows = filteredLogs.map(l => [l.id, l.dt, l.user, actionLabel[l.action]||l.action, sevLabel[l.sev]||l.sev, l.ip, l.modulo, l.detalhe, l.device]);
+  const csv  = [cols, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(sep)).join('\r\n');
+  const blob = new Blob(['﻿' + csv], { type:'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a'); a.href = url; a.download = `syncro_auditlog_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+  URL.revokeObjectURL(url);
+  showToast(`${filteredLogs.length} eventos exportados com sucesso.`);
+}
+
+/* ── Search em tempo real ── */
+document.getElementById('searchInput').addEventListener('input', aplicarFiltros);
+
+/* ── Toast ── */
+function showToast(msg) {
+  document.getElementById('toastMsg').textContent = msg;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+/* ══ SIDEBAR ══ */
+const sidebar = document.getElementById('sidebar');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
+let sidebarPinned = localStorage.getItem('sidebar-pinned') === 'true';
+
+function applyPin() {
+  document.body.classList.toggle('sidebar-pinned', sidebarPinned);
+  const btn = document.getElementById('pinBtn');
+  if (btn) btn.classList.toggle('pinned', sidebarPinned);
+  if (sidebarPinned) { sidebar.classList.add('open'); sidebarOverlay.classList.remove('visible'); }
+  else { sidebar.classList.remove('open'); }
+}
+function togglePin() {
+  sidebarPinned = !sidebarPinned;
+  localStorage.setItem('sidebar-pinned', sidebarPinned);
+  applyPin();
+}
+function toggleSidebar() {
+  if (sidebarPinned) return;
+  const open = sidebar.classList.toggle('open');
+  sidebarOverlay.classList.toggle('visible', open);
+}
+
+const btnGestaoOp     = document.getElementById('btnGestaoOp');
+const submenuGestaoOp = document.getElementById('submenuGestaoOp');
+btnGestaoOp.addEventListener('click', () => {
+  const isOpen = submenuGestaoOp.classList.toggle('open');
+  btnGestaoOp.classList.toggle('open', isOpen);
+  btnGestaoOp.setAttribute('aria-expanded', isOpen);
+});
+applyPin();
+
+/* ══ PROFILE DROPDOWN ══ */
+const btnProfile  = document.getElementById('btnProfile');
+const dropProfile = document.getElementById('dropdownProfile');
+btnProfile.addEventListener('click', e => { e.stopPropagation(); const o = dropProfile.classList.toggle('open'); btnProfile.setAttribute('aria-expanded',o); });
+document.addEventListener('click', () => { dropProfile.classList.remove('open'); btnProfile.setAttribute('aria-expanded','false'); });
+
+/* ══ INIT ══ */
+sortData();
+calcStats(LOGS);
+renderTable();
+</script>
+</body>
+</html>

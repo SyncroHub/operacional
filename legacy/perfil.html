@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SyncroHUB – Meu Perfil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy:#1a3068; --navy-dark:#0f244f;
+      --green:#2dbf7e; --green-dark:#22a568;
+      --bg:#f8f9fa; --white:#ffffff;
+      --border:#dee2e6; --text-main:#1a3068; --text-sub:#6c757d;
+      --sidebar-w:250px; --header-h:64px;
+      --shadow-card:0 4px 12px rgba(26,48,104,0.10);
+      --radius:0.75rem;
+      --error:#dc3545; --warn:#fd7e14; --ok:#2dbf7e;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',sans-serif;font-size:16px;line-height:1.5;color:var(--text-main);background:var(--bg)}
+    *:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+    .app{display:flex;min-height:100vh}
+
+    /* SIDEBAR */
+    .sidebar{width:var(--sidebar-w);background:var(--navy);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:200;transform:translateX(-100%);transition:transform 0.28s cubic-bezier(.4,0,.2,1)}
+    .sidebar.open{transform:translateX(0)}
+    .sidebar-logo{display:flex;align-items:center;gap:10px;padding:1.5rem 1.25rem 1rem;border-bottom:1px solid rgba(255,255,255,0.08)}
+    .sidebar-logo-text{font-size:1.25rem;font-weight:700;background:linear-gradient(135deg,#fff 0%,var(--green) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-0.3px}
+    .sidebar-logo-text span{font-weight:400}
+    .sidebar-nav{flex:1;padding:1rem 0;list-style:none;overflow-y:auto}
+    .sidebar-nav li a{display:flex;align-items:center;gap:12px;padding:14px 20px;text-decoration:none;font-size:14px;font-weight:500;color:rgba(255,255,255,0.72);border-left:3px solid transparent;transition:background 0.18s,color 0.18s,border-color 0.18s}
+    .sidebar-nav li a svg{stroke:rgba(255,255,255,0.55);transition:stroke 0.18s}
+    .sidebar-nav li a:hover{background:rgba(255,255,255,0.07);color:#fff}
+    .sidebar-nav li a:hover svg{stroke:#fff}
+    .sidebar-nav li.active a{background:rgba(45,191,126,0.14);color:var(--green);border-left-color:var(--green);font-weight:600}
+    .sidebar-nav li.active a svg{stroke:var(--green)}
+    .sidebar-group-btn{display:flex;align-items:center;gap:12px;padding:14px 20px;width:100%;background:none;border:none;border-left:3px solid transparent;font-family:'Inter',sans-serif;font-size:14px;font-weight:500;color:rgba(255,255,255,0.72);cursor:pointer;transition:background 0.18s,color 0.18s;text-align:left}
+    .sidebar-group-btn svg{stroke:rgba(255,255,255,0.55);transition:stroke 0.18s}
+    .sidebar-group-btn:hover{background:rgba(255,255,255,0.07);color:#fff}
+    .sidebar-group-btn:hover svg{stroke:#fff}
+    .sidebar-group-btn.open{background:rgba(45,191,126,0.10);color:#fff;border-left-color:rgba(45,191,126,0.5)}
+    .sidebar-group-btn.open svg{stroke:var(--green)}
+    .chevron{margin-left:auto;flex-shrink:0;transition:transform 0.22s}
+    .sidebar-group-btn.open .chevron{transform:rotate(180deg)}
+    .sidebar-submenu{list-style:none;overflow:hidden;max-height:0;transition:max-height 0.28s cubic-bezier(.4,0,.2,1)}
+    .sidebar-submenu.open{max-height:400px}
+    .sidebar-submenu li a{display:flex;align-items:center;gap:10px;padding:11px 20px 11px 44px;text-decoration:none;font-size:13px;font-weight:400;color:rgba(255,255,255,0.60);border-left:3px solid transparent;transition:background 0.15s,color 0.15s}
+    .sidebar-submenu li a svg{stroke:rgba(255,255,255,0.40);transition:stroke 0.15s}
+    .sidebar-submenu li a:hover{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.90)}
+    .sidebar-submenu li a:hover svg{stroke:rgba(255,255,255,0.75)}
+    .sidebar-submenu li.active a{background:rgba(45,191,126,0.12);color:var(--green);border-left-color:var(--green);font-weight:500}
+    .sidebar-submenu li.active a svg{stroke:var(--green)}
+    .sidebar-footer{padding:1rem 1.25rem;border-top:1px solid rgba(255,255,255,0.08)}
+    .sidebar-footer a{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.55);text-decoration:none;font-size:13px;padding:8px 0}
+    .sidebar-footer a:hover{color:#fff}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:199}
+    .sidebar-overlay.visible{display:block}
+    .sidebar-pin-btn{background:none;border:none;cursor:pointer;padding:4px;border-radius:4px;color:rgba(255,255,255,0.35);margin-left:auto;transition:color 0.18s;display:flex;align-items:center;flex-shrink:0}
+    .sidebar-pin-btn:hover{color:rgba(255,255,255,0.75)}
+    .sidebar-pin-btn.pinned{color:var(--green)}
+    body.sidebar-pinned .sidebar{transform:translateX(0)}
+    body.sidebar-pinned .sidebar-overlay{display:none!important}
+    body.sidebar-pinned .header{left:var(--sidebar-w)}
+    body.sidebar-pinned .main{margin-left:var(--sidebar-w)}
+
+    /* MAIN */
+    .main{margin-top:var(--header-h);width:100%;transition:margin-left 0.28s cubic-bezier(.4,0,.2,1)}
+
+    /* HEADER */
+    .header{height:var(--header-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 1.5rem;position:fixed;top:0;left:0;right:0;z-index:100;transition:left 0.28s cubic-bezier(.4,0,.2,1)}
+    .header-menu-btn{background:none;border:none;cursor:pointer;padding:6px;border-radius:6px;display:flex;align-items:center;color:var(--navy);transition:background 0.18s}
+    .header-menu-btn:hover{background:var(--bg)}
+    .header-brand{font-size:1.1rem;font-weight:700;color:var(--navy);text-decoration:none;flex-shrink:0}
+    .header-breadcrumb{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-sub)}
+    .header-breadcrumb .sep{opacity:0.4}
+    .header-spacer{flex:1}
+    .header-actions{display:flex;align-items:center;gap:0.5rem;margin-left:auto}
+    .btn-icon{position:relative;background:none;border:none;cursor:pointer;padding:8px;border-radius:8px;color:var(--text-sub);display:flex;align-items:center;transition:background 0.18s,color 0.18s}
+    .btn-icon:hover{background:var(--bg);color:var(--navy)}
+    .badge{position:absolute;top:4px;right:4px;width:16px;height:16px;background:var(--green);color:#fff;font-size:10px;font-weight:700;border-radius:50%;display:flex;align-items:center;justify-content:center}
+    .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--navy) 0%,var(--green) 100%);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0}
+    .profile-wrap{position:relative}
+    .btn-profile{display:flex;align-items:center;gap:8px;background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:8px;transition:background 0.18s}
+    .btn-profile:hover{background:var(--bg)}
+    .profile-name{font-size:14px;font-weight:500;color:var(--text-main);white-space:nowrap}
+    .dropdown-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:160px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,0.12);padding:6px 0;display:none;z-index:300}
+    .dropdown-menu.open{display:block}
+    .dropdown-menu a{display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:14px;color:var(--text-main);text-decoration:none;transition:background 0.15s}
+    .dropdown-menu a:hover{background:var(--bg)}
+    .dropdown-menu a.danger{color:#dc3545}
+    .dropdown-menu hr{border:none;border-top:1px solid var(--border);margin:4px 0}
+    @media(max-width:480px){.profile-name{display:none}}
+
+    /* CONTENT */
+    .content{flex:1;padding:2rem 1.5rem;max-width:1440px;width:100%;margin:0 auto}
+
+    /* PAGE HEADER */
+    .page-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:2rem;flex-wrap:wrap}
+    .page-title{font-size:28px;font-weight:700;line-height:1.2;color:var(--text-main)}
+    .page-sub{font-size:14px;color:var(--text-sub);margin-top:4px}
+
+    /* PROFILE LAYOUT */
+    .profile-grid{display:grid;grid-template-columns:300px 1fr;gap:1.5rem;align-items:start}
+    @media(max-width:900px){.profile-grid{grid-template-columns:1fr}}
+
+    /* CARDS */
+    .card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-card)}
+    .card-header{display:flex;align-items:center;gap:10px;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border)}
+    .card-title{font-size:1rem;font-weight:700;color:var(--navy)}
+    .card-body{padding:1.5rem}
+
+    /* AVATAR CARD */
+    .avatar-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1rem;padding:2rem 1.5rem}
+    .avatar-lg{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,var(--navy) 0%,var(--green) 100%);color:#fff;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;flex-shrink:0;box-shadow:0 4px 16px rgba(26,48,104,0.25)}
+    .avatar-name{font-size:1.2rem;font-weight:700;color:var(--navy)}
+    .avatar-role{font-size:13px;color:var(--text-sub);margin-top:-6px}
+    .avatar-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600;margin-top:4px}
+    .badge-admin{background:rgba(26,48,104,0.1);color:var(--navy)}
+    .badge-editor{background:rgba(45,191,126,0.12);color:#16a360}
+    .badge-viewer{background:rgba(108,117,125,0.12);color:#495057}
+    .avatar-stats{width:100%;border-top:1px solid var(--border);padding-top:1rem;display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;text-align:center}
+    .stat-value{font-size:1.25rem;font-weight:700;color:var(--navy)}
+    .stat-label{font-size:12px;color:var(--text-sub)}
+
+    /* FORM */
+    .form-section{display:flex;flex-direction:column;gap:1.25rem}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    @media(max-width:600px){.form-row{grid-template-columns:1fr}}
+    .form-group{display:flex;flex-direction:column;gap:5px}
+    .form-label{font-size:13px;font-weight:600;color:var(--text-main)}
+    .form-label .required{color:var(--error)}
+    .form-input,.form-select{padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:'Inter',sans-serif;font-size:14px;color:var(--text-main);background:var(--white);outline:none;transition:border-color 0.2s,box-shadow 0.2s;width:100%}
+    .form-input:focus,.form-select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(45,191,126,0.12)}
+    .form-input:disabled,.form-input.readonly{background:#f8f9fa;color:var(--text-sub);cursor:default}
+    .form-hint{font-size:12px;color:var(--text-sub)}
+    .form-hint.error{color:var(--error)}
+
+    /* PASSWORD */
+    .input-password-wrap{position:relative}
+    .input-password-wrap .form-input{padding-right:44px}
+    .btn-toggle-pass{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;color:var(--text-sub);display:flex;align-items:center;transition:color 0.18s}
+    .btn-toggle-pass:hover{color:var(--navy)}
+
+    /* PASSWORD STRENGTH */
+    .strength-bar{display:flex;gap:4px;margin-top:6px}
+    .strength-seg{height:4px;flex:1;border-radius:2px;background:var(--border);transition:background 0.25s}
+    .strength-seg.weak{background:#dc3545}
+    .strength-seg.fair{background:#fd7e14}
+    .strength-seg.good{background:#2dbf7e}
+    .strength-seg.strong{background:#16a360}
+    .strength-label{font-size:12px;color:var(--text-sub);margin-top:4px}
+
+    /* BUTTONS */
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:8px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:background 0.18s,box-shadow 0.18s}
+    .btn-primary{background:var(--green);color:#fff}
+    .btn-primary:hover{background:var(--green-dark)}
+    .btn-primary:disabled{background:#a0d9bf;cursor:not-allowed}
+    .btn-outline{background:transparent;color:var(--navy);border:1.5px solid var(--border)}
+    .btn-outline:hover{background:var(--bg);border-color:var(--navy)}
+    .btn-danger-outline{background:transparent;color:#dc3545;border:1.5px solid #dc3545}
+    .btn-danger-outline:hover{background:rgba(220,53,69,0.06)}
+    .form-footer{display:flex;justify-content:flex-end;gap:0.75rem;padding-top:1.25rem;border-top:1px solid var(--border);margin-top:0.25rem}
+
+    /* 2FA / DANGER ZONE */
+    .security-item{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--border)}
+    .security-item:last-child{border-bottom:none;padding-bottom:0}
+    .security-info{}
+    .security-title{font-size:14px;font-weight:600;color:var(--text-main)}
+    .security-desc{font-size:13px;color:var(--text-sub);margin-top:2px}
+    .toggle-wrap{display:flex;align-items:center;gap:8px;flex-shrink:0}
+    .toggle{position:relative;width:40px;height:22px;flex-shrink:0}
+    .toggle input{opacity:0;width:0;height:0;position:absolute}
+    .toggle-track{position:absolute;inset:0;background:var(--border);border-radius:999px;cursor:pointer;transition:background 0.2s}
+    .toggle input:checked + .toggle-track{background:var(--green)}
+    .toggle-thumb{position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,0.2);transition:transform 0.2s;pointer-events:none}
+    .toggle input:checked ~ .toggle-thumb{transform:translateX(18px)}
+    .chip-on{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(45,191,126,0.12);color:#16a360}
+    .chip-off{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(108,117,125,0.1);color:#6c757d}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,0.2);display:flex;align-items:center;gap:10px;z-index:500;transform:translateY(80px);opacity:0;transition:all 0.3s cubic-bezier(.4,0,.2,1);min-width:260px}
+    .toast.show{transform:translateY(0);opacity:1}
+    .toast.success svg{stroke:var(--green)}
+    .toast.error svg{stroke:#dc3545}
+
+    @media(max-width:600px){.content{padding:1rem}}
+
+    /* ── Mobile extras ── */
+    @media(max-width:480px){
+      .erp-badge span:last-child{display:none}
+      .header{padding:0 0.75rem;gap:0.5rem}
+      .header-actions{gap:4px}
+      .security-item{flex-wrap:wrap;gap:0.5rem}
+      .toast{right:12px;left:12px;bottom:12px;min-width:unset}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar" aria-label="Menu principal">
+    <div class="sidebar-logo">
+      <span class="sidebar-logo-text">Syncro<span>hub</span></span>
+      <button class="sidebar-pin-btn" id="pinBtn" onclick="togglePin()" title="Fixar menu lateral">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V17z"/></svg>
+      </button>
+    </div>
+    <ul class="sidebar-nav" role="list">
+      <li><a href="dashboard.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a></li>
+      <li class="nav-group">
+        <button class="sidebar-group-btn" id="btnGestaoOp" aria-expanded="false" aria-controls="submenuGestaoOp">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Gestão Operacional
+          <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <ul class="sidebar-submenu" id="submenuGestaoOp">
+          <li><a href="compras.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Compras</a></li>
+          <li><a href="pessoa.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Pessoa</a></li>
+          <li><a href="produto.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>Produtos</a></li>
+          <li><a href="balanco.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>Balanço</a></li>
+        </ul>
+      </li>
+      <li><a href="analise.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Análise &amp; Inteligência</a></li>
+      <li><a href="relatorios.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Relatórios</a></li>
+      <li><a href="rule_builder.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>Regras de Negócio</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <a href="configuracoes.html">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Configurações
+      </a>
+      <a href="usuarios.html">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Acessos &amp; Segurança
+      </a>
+      <a href="login.html">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sair
+      </a>
+    </div>
+  </nav>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <main class="main">
+    <header class="header">
+      <button class="header-menu-btn" onclick="toggleSidebar()" aria-label="Menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a class="header-brand" href="dashboard.html">SyncroHUB</a>
+      <div class="header-breadcrumb">
+        <span class="sep">/</span>
+        <span>Meu Perfil</span>
+      </div>
+      <div class="header-spacer"></div>
+      <div class="header-actions">
+        <button class="btn-icon" aria-label="Notificações">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="badge">4</span>
+        </button>
+        <div class="profile-wrap">
+          <button class="btn-profile" id="btnProfile" aria-label="Menu do perfil" aria-expanded="false" aria-haspopup="true">
+            <div class="avatar">JS</div>
+            <span class="profile-name">João Silva</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6c757d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="dropdown-menu" id="dropdownProfile" role="menu">
+            <a href="perfil.html" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Perfil</a>
+            <a href="configuracoes.html" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Configurações</a>
+            <hr/>
+            <a href="login.html" class="danger" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- PAGE HEADER -->
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Meu Perfil</h1>
+          <p class="page-sub">Gerencie suas informações pessoais e configurações de segurança</p>
+        </div>
+      </div>
+
+      <div class="profile-grid">
+
+        <!-- COLUNA ESQUERDA: AVATAR + STATS -->
+        <div style="display:flex;flex-direction:column;gap:1.5rem">
+
+          <div class="card">
+            <div class="avatar-card">
+              <div class="avatar-lg" id="avatarLg">JS</div>
+              <div>
+                <div class="avatar-name" id="displayName">João Silva</div>
+                <div class="avatar-role" id="displayCargo">Administrador de Sistema</div>
+              </div>
+              <span class="avatar-badge badge-admin" id="displayBadge">Admin</span>
+              <div class="avatar-stats">
+                <div>
+                  <div class="stat-value">127</div>
+                  <div class="stat-label">Ações registradas</div>
+                </div>
+                <div>
+                  <div class="stat-value">19/05</div>
+                  <div class="stat-label">Último acesso</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEGURANÇA -->
+          <div class="card">
+            <div class="card-header">
+              <svg width="16" height="16" fill="none" stroke="var(--navy)" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span class="card-title">Segurança</span>
+            </div>
+            <div class="card-body" style="padding:0 1.5rem">
+              <div class="security-item">
+                <div class="security-info">
+                  <div class="security-title">Autenticação em dois fatores</div>
+                  <div class="security-desc">Aumenta a segurança da sua conta com um segundo fator de verificação</div>
+                </div>
+                <div class="toggle-wrap">
+                  <span id="chip2fa" class="chip-on">Ativo</span>
+                  <label class="toggle" title="Ativar/desativar 2FA">
+                    <input type="checkbox" id="toggle2fa" checked onchange="toggle2FA(this)"/>
+                    <span class="toggle-track"></span>
+                    <span class="toggle-thumb"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="security-item">
+                <div class="security-info">
+                  <div class="security-title">Sessões ativas</div>
+                  <div class="security-desc">1 dispositivo conectado agora</div>
+                </div>
+                <button class="btn btn-outline" style="font-size:13px;padding:7px 14px" onclick="encerrarSessoes()">Encerrar outras</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- COLUNA DIREITA: FORMULÁRIOS -->
+        <div style="display:flex;flex-direction:column;gap:1.5rem">
+
+          <!-- INFORMAÇÕES PESSOAIS -->
+          <div class="card">
+            <div class="card-header">
+              <svg width="16" height="16" fill="none" stroke="var(--navy)" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span class="card-title">Informações Pessoais</span>
+            </div>
+            <div class="card-body">
+              <div class="form-section">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Nome completo <span class="required">*</span></label>
+                    <input class="form-input" type="text" id="fieldNome" value="João Silva" oninput="onInfoChange()"/>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">E-mail</label>
+                    <input class="form-input readonly" type="email" id="fieldEmail" value="joao.silva@empresa.com" disabled/>
+                    <span class="form-hint">O e-mail não pode ser alterado. Fale com o administrador.</span>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Cargo / Função</label>
+                    <input class="form-input" type="text" id="fieldCargo" value="Administrador de Sistema" oninput="onInfoChange()"/>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Departamento</label>
+                    <input class="form-input" type="text" id="fieldDepto" value="TI" oninput="onInfoChange()"/>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Telefone</label>
+                    <input class="form-input" type="tel" id="fieldTelefone" value="(11) 98765-4321" placeholder="(11) 99999-9999" oninput="onInfoChange(); maskPhone(this)"/>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Perfil de acesso</label>
+                    <input class="form-input readonly" type="text" id="fieldPerfil" value="Admin — acesso total" disabled/>
+                    <span class="form-hint">Gerenciado pelo administrador do sistema.</span>
+                  </div>
+                </div>
+                <div class="form-footer">
+                  <button class="btn btn-outline" onclick="resetarInfos()">Cancelar</button>
+                  <button class="btn btn-primary" id="btnSalvarInfo" onclick="salvarInfos()" disabled>
+                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    Salvar Alterações
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ALTERAR SENHA -->
+          <div class="card">
+            <div class="card-header">
+              <svg width="16" height="16" fill="none" stroke="var(--navy)" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span class="card-title">Alterar Senha</span>
+            </div>
+            <div class="card-body">
+              <div class="form-section">
+                <div class="form-group">
+                  <label class="form-label">Senha atual <span class="required">*</span></label>
+                  <div class="input-password-wrap">
+                    <input class="form-input" type="password" id="senhaAtual" placeholder="Digite sua senha atual" oninput="onSenhaChange()"/>
+                    <button class="btn-toggle-pass" type="button" onclick="toggleSenha('senhaAtual', this)" tabindex="-1">
+                      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Nova senha <span class="required">*</span></label>
+                    <div class="input-password-wrap">
+                      <input class="form-input" type="password" id="novaSenha" placeholder="Mínimo 8 caracteres" oninput="onSenhaChange(); calcStrength(this.value)"/>
+                      <button class="btn-toggle-pass" type="button" onclick="toggleSenha('novaSenha', this)" tabindex="-1">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                    </div>
+                    <div class="strength-bar" id="strengthBar">
+                      <div class="strength-seg" id="s1"></div>
+                      <div class="strength-seg" id="s2"></div>
+                      <div class="strength-seg" id="s3"></div>
+                      <div class="strength-seg" id="s4"></div>
+                    </div>
+                    <span class="strength-label" id="strengthLabel"></span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Confirmar nova senha <span class="required">*</span></label>
+                    <div class="input-password-wrap">
+                      <input class="form-input" type="password" id="confirmarSenha" placeholder="Repita a nova senha" oninput="onSenhaChange()"/>
+                      <button class="btn-toggle-pass" type="button" onclick="toggleSenha('confirmarSenha', this)" tabindex="-1">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                    </div>
+                    <span class="form-hint error" id="hintConfirmar" style="display:none">As senhas não coincidem.</span>
+                  </div>
+                </div>
+                <div class="form-footer">
+                  <button class="btn btn-outline" onclick="resetarSenha()">Cancelar</button>
+                  <button class="btn btn-primary" id="btnAlterarSenha" onclick="alterarSenha()" disabled>
+                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    Alterar Senha
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+/* ── SIDEBAR / PIN ── */
+const sidebar = document.getElementById('sidebar');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
+let sidebarPinned = localStorage.getItem('sidebar-pinned') === 'true';
+
+function applyPin() {
+  document.body.classList.toggle('sidebar-pinned', sidebarPinned);
+  const btn = document.getElementById('pinBtn');
+  if (btn) btn.classList.toggle('pinned', sidebarPinned);
+  if (sidebarPinned) { sidebar.classList.add('open'); sidebarOverlay.classList.remove('visible'); }
+  else { sidebar.classList.remove('open'); }
+}
+function togglePin() {
+  sidebarPinned = !sidebarPinned;
+  localStorage.setItem('sidebar-pinned', sidebarPinned);
+  applyPin();
+}
+function toggleSidebar() {
+  if (sidebarPinned) return;
+  const open = sidebar.classList.toggle('open');
+  sidebarOverlay.classList.toggle('visible', open);
+}
+
+const btnGestao = document.getElementById('btnGestaoOp');
+const submenuGestao = document.getElementById('submenuGestaoOp');
+if (btnGestao) {
+  btnGestao.addEventListener('click', () => {
+    const open = submenuGestao.classList.toggle('open');
+    btnGestao.classList.toggle('open', open);
+    btnGestao.setAttribute('aria-expanded', open);
+  });
+}
+applyPin();
+
+/* ── PROFILE DROPDOWN ── */
+const btnProfile  = document.getElementById('btnProfile');
+const dropProfile = document.getElementById('dropdownProfile');
+btnProfile.addEventListener('click', e => { e.stopPropagation(); const o = dropProfile.classList.toggle('open'); btnProfile.setAttribute('aria-expanded', o); });
+document.addEventListener('click', () => { dropProfile.classList.remove('open'); btnProfile.setAttribute('aria-expanded', 'false'); });
+
+/* ── TOAST ── */
+function showToast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  const msgEl = document.getElementById('toastMsg');
+  msgEl.textContent = msg;
+  el.className = `toast ${type} show`;
+  clearTimeout(window._toast);
+  window._toast = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+/* ── INFORMAÇÕES PESSOAIS ── */
+const infoOriginal = { nome: 'João Silva', cargo: 'Administrador de Sistema', depto: 'TI', telefone: '(11) 98765-4321' };
+
+function onInfoChange() {
+  const changed =
+    document.getElementById('fieldNome').value.trim()     !== infoOriginal.nome     ||
+    document.getElementById('fieldCargo').value.trim()    !== infoOriginal.cargo    ||
+    document.getElementById('fieldDepto').value.trim()    !== infoOriginal.depto    ||
+    document.getElementById('fieldTelefone').value.trim() !== infoOriginal.telefone;
+  document.getElementById('btnSalvarInfo').disabled = !changed;
+}
+
+function salvarInfos() {
+  const nome = document.getElementById('fieldNome').value.trim();
+  if (!nome) { showToast('O nome completo é obrigatório.', 'error'); return; }
+
+  infoOriginal.nome     = nome;
+  infoOriginal.cargo    = document.getElementById('fieldCargo').value.trim();
+  infoOriginal.depto    = document.getElementById('fieldDepto').value.trim();
+  infoOriginal.telefone = document.getElementById('fieldTelefone').value.trim();
+
+  document.getElementById('displayName').textContent = nome;
+  document.getElementById('displayCargo').textContent = infoOriginal.cargo || '';
+  document.getElementById('avatarLg').textContent = iniciais(nome);
+  document.getElementById('btnSalvarInfo').disabled = true;
+  showToast('Perfil atualizado com sucesso.');
+}
+
+function resetarInfos() {
+  document.getElementById('fieldNome').value     = infoOriginal.nome;
+  document.getElementById('fieldCargo').value    = infoOriginal.cargo;
+  document.getElementById('fieldDepto').value    = infoOriginal.depto;
+  document.getElementById('fieldTelefone').value = infoOriginal.telefone;
+  document.getElementById('btnSalvarInfo').disabled = true;
+}
+
+function iniciais(nome) {
+  const parts = nome.trim().split(' ').filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+/* ── MÁSCARA TELEFONE ── */
+function maskPhone(input) {
+  let v = input.value.replace(/\D/g, '').slice(0, 11);
+  if (v.length > 10) v = v.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3');
+  else if (v.length > 6) v = v.replace(/^(\d{2})(\d{4})(\d*)$/, '($1) $2-$3');
+  else if (v.length > 2) v = v.replace(/^(\d{2})(\d*)$/, '($1) $2');
+  input.value = v;
+}
+
+/* ── ALTERAR SENHA ── */
+function onSenhaChange() {
+  const atual     = document.getElementById('senhaAtual').value;
+  const nova      = document.getElementById('novaSenha').value;
+  const confirmar = document.getElementById('confirmarSenha').value;
+  const hint      = document.getElementById('hintConfirmar');
+
+  const mismatch = confirmar.length > 0 && nova !== confirmar;
+  hint.style.display = mismatch ? '' : 'none';
+
+  const ok = atual.length > 0 && nova.length >= 8 && nova === confirmar;
+  document.getElementById('btnAlterarSenha').disabled = !ok;
+}
+
+function calcStrength(val) {
+  const segs = [document.getElementById('s1'), document.getElementById('s2'), document.getElementById('s3'), document.getElementById('s4')];
+  const lbl  = document.getElementById('strengthLabel');
+
+  if (!val) {
+    segs.forEach(s => s.className = 'strength-seg');
+    lbl.textContent = '';
+    return;
+  }
+
+  let score = 0;
+  if (val.length >= 8)  score++;
+  if (val.length >= 12) score++;
+  if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+  if (/\d/.test(val) && /[^A-Za-z0-9]/.test(val)) score++;
+
+  const levels = ['weak','fair','good','strong'];
+  const labels = ['Fraca','Razoável','Boa','Forte'];
+  segs.forEach((s, i) => {
+    s.className = 'strength-seg' + (i < score ? ' ' + levels[score - 1] : '');
+  });
+  lbl.textContent = score > 0 ? 'Força: ' + labels[score - 1] : '';
+}
+
+function alterarSenha() {
+  const nova = document.getElementById('novaSenha').value;
+  if (nova.length < 8) { showToast('A nova senha deve ter ao menos 8 caracteres.', 'error'); return; }
+
+  resetarSenha();
+  showToast('Senha alterada com sucesso.');
+}
+
+function resetarSenha() {
+  ['senhaAtual','novaSenha','confirmarSenha'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('btnAlterarSenha').disabled = true;
+  document.getElementById('hintConfirmar').style.display = 'none';
+  calcStrength('');
+}
+
+/* ── VER / OCULTAR SENHA ── */
+function toggleSenha(fieldId, btn) {
+  const input = document.getElementById(fieldId);
+  const isText = input.type === 'text';
+  input.type = isText ? 'password' : 'text';
+  btn.innerHTML = isText
+    ? `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`
+    : `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+}
+
+/* ── 2FA TOGGLE ── */
+function toggle2FA(checkbox) {
+  const chip = document.getElementById('chip2fa');
+  if (checkbox.checked) {
+    chip.textContent = 'Ativo';
+    chip.className = 'chip-on';
+    showToast('Autenticação em dois fatores ativada.');
+  } else {
+    chip.textContent = 'Inativo';
+    chip.className = 'chip-off';
+    showToast('Autenticação em dois fatores desativada.', 'error');
+  }
+}
+
+/* ── ENCERRAR SESSÕES ── */
+function encerrarSessoes() {
+  showToast('Outras sessões encerradas com sucesso.');
+}
+</script>
+</body>
+</html>

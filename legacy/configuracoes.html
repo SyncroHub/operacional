@@ -1,0 +1,1025 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SyncroHUB - Configurações</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy:        #1a3068;
+      --navy-dark:   #0f244f;
+      --green:       #2dbf7e;
+      --green-dark:  #22a568;
+      --bg:          #f8f9fa;
+      --white:       #ffffff;
+      --border:      #dee2e6;
+      --text-main:   #1a3068;
+      --text-sub:    #6c757d;
+      --sidebar-w:   250px;
+      --header-h:    64px;
+      --shadow-card: 0 4px 12px rgba(26,48,104,0.10);
+      --radius:      0.75rem;
+      --error:       #dc3545;
+      --warn:        #fd7e14;
+      --ok:          #2dbf7e;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; font-size: 16px; line-height: 1.5; color: var(--text-main); background: var(--bg); }
+    *:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    .app { display: flex; min-height: 100vh; }
+
+    /* ══ SIDEBAR ══ */
+    .sidebar { width: var(--sidebar-w); background: var(--navy); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; z-index: 200; transform: translateX(-100%); transition: transform 0.28s cubic-bezier(.4,0,.2,1); }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 1.5rem 1.25rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .sidebar-logo-text { font-size: 1.25rem; font-weight: 700; background: linear-gradient(135deg, #fff 0%, var(--green) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: -0.3px; }
+    .sidebar-logo-text span { font-weight: 400; }
+    .sidebar-nav { flex: 1; padding: 1rem 0; list-style: none; overflow-y: auto; }
+    .sidebar-nav li a { display: flex; align-items: center; gap: 12px; padding: 14px 20px; text-decoration: none; font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.72); border-left: 3px solid transparent; transition: background 0.18s, color 0.18s, border-color 0.18s; }
+    .sidebar-nav li a svg { stroke: rgba(255,255,255,0.55); transition: stroke 0.18s; }
+    .sidebar-nav li a:hover { background: rgba(255,255,255,0.07); color: #fff; }
+    .sidebar-nav li a:hover svg { stroke: #fff; }
+    .sidebar-nav li.active a { background: rgba(45,191,126,0.14); color: var(--green); border-left-color: var(--green); font-weight: 600; }
+    .sidebar-nav li.active a svg { stroke: var(--green); }
+    .sidebar-group-btn { display: flex; align-items: center; gap: 12px; padding: 14px 20px; width: 100%; background: none; border: none; border-left: 3px solid transparent; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.72); cursor: pointer; transition: background 0.18s, color 0.18s; text-align: left; }
+    .sidebar-group-btn svg { stroke: rgba(255,255,255,0.55); transition: stroke 0.18s; }
+    .sidebar-group-btn:hover { background: rgba(255,255,255,0.07); color: #fff; }
+    .sidebar-group-btn:hover svg { stroke: #fff; }
+    .sidebar-group-btn.open { background: rgba(45,191,126,0.10); color: #fff; border-left-color: rgba(45,191,126,0.5); }
+    .sidebar-group-btn.open svg { stroke: var(--green); }
+    .chevron { margin-left: auto; flex-shrink: 0; transition: transform 0.22s; }
+    .sidebar-group-btn.open .chevron { transform: rotate(180deg); }
+    .sidebar-submenu { list-style: none; overflow: hidden; max-height: 0; transition: max-height 0.28s cubic-bezier(.4,0,.2,1); }
+    .sidebar-submenu.open { max-height: 400px; }
+    .sidebar-submenu li a { display: flex; align-items: center; gap: 10px; padding: 11px 20px 11px 44px; text-decoration: none; font-size: 13px; font-weight: 400; color: rgba(255,255,255,0.60); border-left: 3px solid transparent; transition: background 0.15s, color 0.15s; }
+    .sidebar-submenu li a svg { stroke: rgba(255,255,255,0.40); transition: stroke 0.15s; }
+    .sidebar-submenu li a:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.90); }
+    .sidebar-submenu li a:hover svg { stroke: rgba(255,255,255,0.75); }
+    .sidebar-submenu li.active a { background: rgba(45,191,126,0.12); color: var(--green); border-left-color: var(--green); font-weight: 500; }
+    .sidebar-submenu li.active a svg { stroke: var(--green); }
+    .sidebar-footer { padding: 1rem 1.25rem; border-top: 1px solid rgba(255,255,255,0.08); }
+    .sidebar-footer a { display: flex; align-items: center; gap: 10px; color: rgba(255,255,255,0.55); text-decoration: none; font-size: 13px; padding: 8px 0; }
+    .sidebar-footer a:hover { color: #fff; }
+
+    /* ══ MAIN ══ */
+    .main { margin-top: var(--header-h); width: 100%; }
+
+    /* ── HEADER ── */
+    .header { height: var(--header-h); background: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 1rem; padding: 0 1.5rem; position: fixed; top: 0; left: 0; right: 0; z-index: 100; transition: left 0.28s cubic-bezier(.4,0,.2,1); }
+    .header-menu-btn { background: none; border: none; cursor: pointer; padding: 6px; border-radius: 6px; display: flex; align-items: center; color: var(--navy); transition: background 0.18s; }
+    .header-menu-btn:hover { background: var(--bg); }
+    .header-brand { font-size: 1.1rem; font-weight: 700; color: var(--navy); text-decoration: none; flex-shrink: 0; }
+    .header-breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-sub); }
+    .header-breadcrumb .sep { opacity: 0.4; }
+    .header-spacer { flex: 1; }
+    .header-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    .btn-icon { position: relative; background: none; border: none; cursor: pointer; padding: 8px; border-radius: 8px; display: flex; align-items: center; color: var(--text-sub); transition: background 0.18s, color 0.18s; }
+    .btn-icon:hover { background: var(--bg); color: var(--navy); }
+    .badge { position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; background: var(--green); color: #fff; font-size: 10px; font-weight: 700; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .profile-wrap { position: relative; }
+    .btn-profile { display: flex; align-items: center; gap: 8px; background: none; border: none; cursor: pointer; padding: 4px 8px; border-radius: 8px; transition: background 0.18s; }
+    .btn-profile:hover { background: var(--bg); }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--navy) 0%, var(--green) 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+    .profile-name { font-size: 14px; font-weight: 500; color: var(--text-main); white-space: nowrap; }
+    .dropdown-menu { position: absolute; top: calc(100% + 8px); right: 0; min-width: 160px; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,0.12); padding: 6px 0; display: none; z-index: 300; }
+    .dropdown-menu.open { display: block; }
+    .dropdown-menu a { display: flex; align-items: center; gap: 10px; padding: 10px 16px; font-size: 14px; color: var(--text-main); text-decoration: none; transition: background 0.15s; }
+    .dropdown-menu a:hover { background: var(--bg); }
+    .dropdown-menu a.danger { color: #dc3545; }
+    .dropdown-menu hr { border: none; border-top: 1px solid var(--border); margin: 4px 0; }
+
+    /* ══ CONTENT ══ */
+    .content { flex: 1; padding: 2rem 1.5rem; max-width: 1100px; width: 100%; margin: 0 auto; }
+    .page-title { font-size: 32px; font-weight: 700; line-height: 1.2; color: var(--text-main); margin-bottom: 0.25rem; }
+    .page-sub { font-size: 14px; color: var(--text-sub); margin-bottom: 2rem; }
+
+    /* ── Tabs ── */
+    .config-tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 2px solid var(--border); margin-bottom: 2rem; }
+    .config-tab { display: flex; align-items: center; gap: 7px; padding: 10px 18px; border: none; border-bottom: 2px solid transparent; margin-bottom: -2px; background: none; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; color: var(--text-sub); cursor: pointer; transition: color 0.18s, border-color 0.18s; border-radius: 6px 6px 0 0; white-space: nowrap; }
+    .config-tab:hover { color: var(--navy); background: rgba(26,48,104,0.04); }
+    .config-tab.active { color: var(--navy); border-bottom-color: var(--green); font-weight: 600; }
+    .config-tab svg { stroke: currentColor; flex-shrink: 0; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Section card ── */
+    .cfg-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-card); margin-bottom: 1.5rem; overflow: hidden; }
+    .cfg-card-header { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; background: linear-gradient(135deg, rgba(26,48,104,0.03) 0%, rgba(45,191,126,0.03) 100%); }
+    .cfg-card-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .cfg-card-icon.navy   { background: rgba(26,48,104,0.10); }
+    .cfg-card-icon.green  { background: rgba(45,191,126,0.12); }
+    .cfg-card-icon.red    { background: rgba(220,53,69,0.10); }
+    .cfg-card-icon.warn   { background: rgba(253,126,20,0.12); }
+    .cfg-card-icon.purple { background: rgba(124,58,237,0.10); }
+    .cfg-card-title { font-size: 15px; font-weight: 600; color: var(--text-main); }
+    .cfg-card-desc  { font-size: 12px; color: var(--text-sub); margin-top: 1px; }
+    .cfg-card-body { padding: 0; }
+
+    /* ── Form rows ── */
+    .form-row { display: flex; align-items: flex-start; gap: 1.5rem; padding: 1rem 1.5rem; border-bottom: 1px solid #f1f3f5; }
+    .form-row:last-child { border-bottom: none; }
+    .form-row.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+    @media (max-width: 700px) { .form-row.two-col { grid-template-columns: 1fr; } }
+    .form-label-group { min-width: 220px; flex-shrink: 0; }
+    @media (max-width: 700px) { .form-label-group { min-width: unset; } .form-row { flex-direction: column; gap: 0.5rem; } }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-main); margin-bottom: 2px; }
+    .form-hint  { font-size: 11px; color: var(--text-sub); line-height: 1.4; }
+    .form-control { flex: 1; }
+    .form-input { width: 100%; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 14px; color: var(--text-main); background: var(--bg); outline: none; transition: border-color 0.2s, background 0.2s; }
+    .form-input:focus { border-color: var(--green); background: var(--white); box-shadow: 0 0 0 3px rgba(45,191,126,0.12); }
+    .form-input[readonly] { color: var(--text-sub); cursor: default; }
+    .form-input::placeholder { color: #adb5bd; }
+    .input-group { display: flex; gap: 6px; align-items: center; }
+    .input-group .form-input { flex: 1; }
+    .input-addon { font-size: 13px; color: var(--text-sub); white-space: nowrap; }
+
+    /* Select */
+    .form-select { width: 100%; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 14px; color: var(--text-main); background: var(--bg); outline: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236c757d' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; transition: border-color 0.2s; cursor: pointer; }
+    .form-select:focus { border-color: var(--green); background-color: var(--white); box-shadow: 0 0 0 3px rgba(45,191,126,0.12); }
+
+    /* Password field */
+    .pass-wrap { position: relative; }
+    .pass-wrap .form-input { padding-right: 40px; }
+    .btn-show-pass { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-sub); display: flex; padding: 4px; border-radius: 4px; }
+    .btn-show-pass:hover { color: var(--navy); }
+
+    /* Toggle switch */
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.5rem; border-bottom: 1px solid #f1f3f5; gap: 1rem; }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-info { flex: 1; }
+    .toggle-label { font-size: 13px; font-weight: 600; color: var(--text-main); margin-bottom: 2px; }
+    .toggle-hint  { font-size: 11px; color: var(--text-sub); line-height: 1.4; }
+    .toggle { position: relative; flex-shrink: 0; }
+    .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .toggle-track { display: flex; align-items: center; width: 44px; height: 24px; background: #ced4da; border-radius: 999px; cursor: pointer; transition: background 0.22s; }
+    .toggle input:checked + .toggle-track { background: var(--green); }
+    .toggle-thumb { width: 18px; height: 18px; background: #fff; border-radius: 50%; margin-left: 3px; transition: transform 0.22s; box-shadow: 0 1px 4px rgba(0,0,0,0.18); }
+    .toggle input:checked + .toggle-track .toggle-thumb { transform: translateX(20px); }
+
+    /* Status badges */
+    .status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .status-pill.ok     { background: rgba(45,191,126,0.12); color: #1a7a52; }
+    .status-pill.warn   { background: rgba(253,126,20,0.12); color: #b55a07; }
+    .status-pill.error  { background: rgba(220,53,69,0.10);  color: #842029; }
+    .status-pill.locked { background: rgba(26,48,104,0.08);  color: var(--navy); }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    /* Buttons */
+    .btn-primary { display: inline-flex; align-items: center; gap: 7px; padding: 9px 20px; border-radius: 8px; border: none; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; background: linear-gradient(135deg, var(--navy) 0%, #2a4a9a 100%); color: #fff; transition: filter 0.18s; }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-secondary { display: inline-flex; align-items: center; gap: 7px; padding: 9px 20px; border-radius: 8px; border: 1.5px solid var(--border); font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; background: var(--white); color: var(--text-sub); transition: background 0.18s, border-color 0.18s, color 0.18s; }
+    .btn-secondary:hover { background: var(--bg); border-color: var(--navy); color: var(--navy); }
+    .btn-danger { display: inline-flex; align-items: center; gap: 7px; padding: 9px 20px; border-radius: 8px; border: 1.5px solid rgba(220,53,69,0.3); font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; background: rgba(220,53,69,0.06); color: var(--error); transition: background 0.18s, border-color 0.18s; }
+    .btn-danger:hover { background: rgba(220,53,69,0.12); border-color: var(--error); }
+    .btn-test { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 8px; border: 1.5px solid var(--green); font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; background: rgba(45,191,126,0.08); color: var(--green-dark); transition: background 0.18s; white-space: nowrap; }
+    .btn-test:hover { background: rgba(45,191,126,0.18); }
+    .btn-test.loading svg { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .cfg-card-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(248,249,250,0.6); flex-wrap: wrap; }
+    .footer-left { font-size: 12px; color: var(--text-sub); }
+
+    /* Connection status */
+    .conn-status { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; }
+    .conn-status.ok     { background: rgba(45,191,126,0.10); color: #1a7a52; border: 1px solid rgba(45,191,126,0.25); }
+    .conn-status.error  { background: rgba(220,53,69,0.08);  color: #842029; border: 1px solid rgba(220,53,69,0.20); }
+    .conn-status.idle   { background: rgba(108,117,125,0.08); color: var(--text-sub); border: 1px solid var(--border); }
+    .conn-status svg    { flex-shrink: 0; }
+
+    /* IP list */
+    .ip-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .ip-item { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 7px 12px; font-size: 13px; font-family: 'Courier New', monospace; }
+    .ip-item .ip-addr { flex: 1; color: var(--text-main); }
+    .ip-item .ip-label { font-size: 11px; color: var(--text-sub); font-family: 'Inter', sans-serif; }
+    .btn-remove-ip { background: none; border: none; cursor: pointer; color: #adb5bd; padding: 2px; border-radius: 4px; display: flex; align-items: center; transition: color 0.15s; }
+    .btn-remove-ip:hover { color: var(--error); }
+    .add-ip-row { display: flex; gap: 8px; margin-top: 8px; }
+    .add-ip-row .form-input { font-family: 'Courier New', monospace; font-size: 13px; }
+
+    /* Security level indicator */
+    .sec-level { display: flex; gap: 4px; align-items: center; }
+    .sec-bar { width: 32px; height: 6px; border-radius: 3px; background: var(--border); transition: background 0.3s; }
+    .sec-bar.filled.low    { background: var(--error); }
+    .sec-bar.filled.medium { background: var(--warn); }
+    .sec-bar.filled.high   { background: var(--green); }
+    .sec-level-text { font-size: 12px; font-weight: 600; margin-left: 6px; }
+
+    /* Audit log table */
+    .log-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .log-table thead tr { border-bottom: 2px solid var(--border); }
+    .log-table th { padding: 8px 12px; text-align: left; font-size: 11px; font-weight: 600; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.4px; }
+    .log-table td { padding: 9px 12px; border-bottom: 1px solid #f1f3f5; }
+    .log-table tbody tr:last-child td { border-bottom: none; }
+    .log-table .action-badge { display: inline-flex; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .log-table .action-badge.login   { background: rgba(45,191,126,0.12); color: #1a7a52; }
+    .log-table .action-badge.export  { background: rgba(26,48,104,0.08);  color: var(--navy); }
+    .log-table .action-badge.config  { background: rgba(253,126,20,0.12); color: #b55a07; }
+    .log-table .action-badge.logout  { background: rgba(108,117,125,0.10);color: #495057; }
+    .log-table .action-badge.fail    { background: rgba(220,53,69,0.10);  color: #842029; }
+
+    /* User table */
+    .user-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #f1f3f5; transition: background 0.15s; }
+    .user-row:last-child { border-bottom: none; }
+    .user-row:hover { background: var(--bg); }
+    .user-avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #fff; flex-shrink: 0; }
+    .user-info { flex: 1; min-width: 0; }
+    .user-name { font-size: 14px; font-weight: 600; color: var(--text-main); }
+    .user-email { font-size: 12px; color: var(--text-sub); }
+    .user-role-badge { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+    .user-role-badge.admin  { background: rgba(26,48,104,0.10); color: var(--navy); }
+    .user-role-badge.editor { background: rgba(45,191,126,0.12); color: #1a7a52; }
+    .user-role-badge.viewer { background: rgba(108,117,125,0.10);color: #495057; }
+
+    /* Overlay */
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 199; }
+    .sidebar-overlay.visible { display: block; }
+    .sidebar-pin-btn { background: none; border: none; cursor: pointer; padding: 4px; border-radius: 4px; color: rgba(255,255,255,0.35); margin-left: auto; transition: color 0.18s; display: flex; align-items: center; flex-shrink: 0; }
+    .sidebar-pin-btn:hover { color: rgba(255,255,255,0.75); }
+    .sidebar-pin-btn.pinned { color: var(--green); }
+    body.sidebar-pinned .sidebar { transform: translateX(0); }
+    body.sidebar-pinned .sidebar-overlay { display: none !important; }
+    body.sidebar-pinned .header { left: var(--sidebar-w); }
+    body.sidebar-pinned .main { margin-left: var(--sidebar-w); }
+    @media (max-width: 480px) { .profile-name { display: none; } .page-title { font-size: 22px; } }
+
+    /* Toast */
+    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--navy); color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 10px; z-index: 500; transform: translateY(80px); opacity: 0; transition: all 0.3s cubic-bezier(.4,0,.2,1); }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast svg { stroke: var(--green); flex-shrink: 0; }
+
+    /* Info lock banner */
+    .info-banner { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; background: rgba(26,48,104,0.05); border-radius: 8px; font-size: 13px; color: var(--text-sub); margin: 1rem 1.5rem; border: 1px solid rgba(26,48,104,0.12); }
+    .info-banner svg { flex-shrink: 0; margin-top: 1px; stroke: var(--navy); }
+
+    /* ── Mobile extras ── */
+    @media (max-width: 700px) { .content { padding: 1rem; } }
+    @media (max-width: 480px) {
+      .erp-badge span:last-child { display: none; }
+      .header { padding: 0 0.75rem; gap: 0.5rem; }
+      .header-actions { gap: 4px; }
+      .toast { right: 12px; left: 12px; bottom: 12px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ══ SIDEBAR ══ -->
+  <nav class="sidebar" id="sidebar" aria-label="Menu principal">
+    <div class="sidebar-logo">
+      <span class="sidebar-logo-text">Syncro<span>hub</span></span>
+      <button class="sidebar-pin-btn" id="pinBtn" onclick="togglePin()" title="Fixar menu lateral">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V17z"/></svg>
+      </button>
+    </div>
+    <ul class="sidebar-nav" role="list">
+
+      <li>
+        <a href="dashboard.html">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Dashboard
+        </a>
+      </li>
+
+      <li class="nav-group">
+        <button class="sidebar-group-btn " id="btnGestaoOp" aria-expanded="false" aria-controls="submenuGestaoOp">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Gestão Operacional
+          <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <ul class="sidebar-submenu " id="submenuGestaoOp">
+          <li>
+            <a href="compras.html">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              Compras
+            </a>
+          </li>
+          <li>
+            <a href="pessoa.html">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Pessoa
+            </a>
+          </li>
+          <li>
+            <a href="produto.html">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+              Produtos
+            </a>
+          </li>
+          <li>
+            <a href="balanco.html">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+              Balanço
+            </a>
+          </li>
+        </ul>
+      </li>
+
+      <li>
+        <a href="analise.html">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Análise &amp; Inteligência
+        </a>
+      </li>
+
+      <li>
+        <a href="relatorios.html">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Relatórios
+        </a>
+      </li>
+
+      <li>
+        <a href="rule_builder.html">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          Regras de Negócio
+        </a>
+      </li>
+
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="configuracoes.html">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Configurações
+      </a>
+      <a href="usuarios.html">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Acessos &amp; Segurança
+      </a>
+      <a href="login.html">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sair
+      </a>
+    </div>
+  </nav>
+
+  <!-- ══ MAIN ══ -->
+  <main class="main">
+    <header class="header">
+      <button class="header-menu-btn" id="menuBtn" onclick="toggleSidebar()" aria-label="Menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a class="header-brand" href="dashboard.html">SyncroHUB</a>
+      <div class="header-breadcrumb"><span class="sep">/</span><span>Configurações</span></div>
+      <div class="header-actions">
+        <button class="btn-icon" aria-label="Notificações">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="badge">4</span>
+        </button>
+        <div class="profile-wrap">
+          <button class="btn-profile" id="btnProfile" aria-label="Menu do perfil" aria-expanded="false" aria-haspopup="true">
+            <div class="avatar">JS</div>
+            <span class="profile-name">João Silva</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6c757d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="dropdown-menu" id="dropdownProfile" role="menu">
+            <a href="perfil.html" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Perfil</a>
+            <a href="configuracoes.html" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Configurações</a>
+            <hr/>
+            <a href="login.html" class="danger" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <section class="content" aria-label="Configurações">
+      <h1 class="page-title">Configurações</h1>
+      <p class="page-sub">Parâmetros da plataforma, integração com o ERP Totvs Moda e políticas de segurança dos dados.</p>
+
+      <!-- TABS -->
+      <div class="config-tabs" role="tablist" aria-label="Seções de configuração">
+        <button class="config-tab active" data-tab="geral" role="tab" aria-selected="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Geral
+        </button>
+        <button class="config-tab" data-tab="totvs" role="tab" aria-selected="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/><circle cx="18" cy="7" r="3"/><circle cx="12" cy="1" r="3"/><circle cx="6" cy="11" r="3"/></svg>
+          Integração Totvs
+        </button>
+        <button class="config-tab" data-tab="seguranca" role="tab" aria-selected="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Segurança
+        </button>
+        <button class="config-tab" data-tab="notificacoes" role="tab" aria-selected="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Notificações
+        </button>
+        <button class="config-tab" data-tab="usuarios" role="tab" aria-selected="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Usuários
+        </button>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           TAB: GERAL
+      ══════════════════════════════════════ -->
+      <div class="tab-panel active" id="tab-geral">
+
+        <div class="cfg-card">
+          <div class="cfg-card-header">
+            <div class="cfg-card-icon navy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a3068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
+            <div><p class="cfg-card-title">Dados da Empresa</p><p class="cfg-card-desc">Informações básicas da organização exibidas nos relatórios</p></div>
+          </div>
+          <div class="cfg-card-body">
+            <div class="form-row two-col">
+              <div><label class="form-label">Razão Social</label><input class="form-input" type="text" value="CNS Online Comércio de Calçados Ltda" placeholder="Razão Social" /></div>
+              <div><label class="form-label">CNPJ</label><input class="form-input" type="text" value="12.345.678/0001-90" placeholder="00.000.000/0001-00" /></div>
+            </div>
+            <div class="form-row two-col">
+              <div><label class="form-label">Nome Fantasia</label><input class="form-input" type="text" value="CNS Online" placeholder="Nome fantasia" /></div>
+              <div><label class="form-label">Segmento</label>
+                <select class="form-select">
+                  <option selected>Moda / Calçados</option>
+                  <option>Moda / Vestuário</option>
+                  <option>Acessórios</option>
+                  <option>Multimarcas</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row two-col">
+              <div><label class="form-label">Responsável Técnico</label><input class="form-input" type="text" value="João Silva" placeholder="Nome do responsável" /></div>
+              <div><label class="form-label">E-mail Técnico</label><input class="form-input" type="email" value="joao.silva@syncrohub.com.br" placeholder="ti@empresa.com.br" /></div>
+            </div>
+          </div>
+          <div class="cfg-card-footer">
+            <span class="footer-left">Última atualização: 12/05/2026</span>
+            <button class="btn-primary" onclick="salvar(this,'Dados da empresa')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Salvar</button>
+          </div>
+        </div>
+
+        <div class="cfg-card">
+          <div class="cfg-card-header">
+            <div class="cfg-card-icon navy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a3068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <div><p class="cfg-card-title">Localização e Formato</p><p class="cfg-card-desc">Fuso horário, idioma e padrões de exibição dos dados</p></div>
+          </div>
+          <div class="cfg-card-body">
+            <div class="form-row two-col">
+              <div><label class="form-label">Fuso Horário</label>
+                <select class="form-select"><option selected>América/São_Paulo (UTC-3)</option><option>América/Manaus (UTC-4)</option><option>América/Fortaleza (UTC-3)</option><option>América/Belém (UTC-3)</option></select>
+              </div>
+              <div><label class="form-label">Idioma da Interface</label>
+                <select class="form-select"><option selected>Português (Brasil)</option><option>English</option><option>Español</option></select>
+              </div>
+            </div>
+            <div class="form-row two-col">
+              <div><label class="form-label">Formato de Data</label>
+                <select class="form-select"><option selected>DD/MM/AAAA</option><option>MM/DD/AAAA</option><option>AAAA-MM-DD (ISO)</option></select>
+              </div>
+              <div><label class="form-label">Separador CSV padrão</label>
+                <select class="form-select"><option selected>Ponto e vírgula ( ; )</option><option>Vírgula ( , )</option><option>Tabulação ( Tab )</option></select>
+              </div>
+            </div>
+          </div>
+          <div class="cfg-card-footer">
+            <span class="footer-left">Afeta todos os relatórios exportados</span>
+            <button class="btn-primary" onclick="salvar(this,'Localização e formato')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Salvar</button>
+          </div>
+        </div>
+
+      </div><!-- /tab-geral -->
+
+      <!-- ══════════════════════════════════════
+           TAB: INTEGRAÇÃO TOTVS
+      ══════════════════════════════════════ -->
+      <div class="tab-panel" id="tab-totvs">
+
+        <div class="cfg-card">
+          <div class="cfg-card-header">
+            <div class="cfg-card-icon navy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a3068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/><circle cx="18" cy="7" r="3"/><circle cx="12" cy="1" r="3"/><circle cx="6" cy="11" r="3"/></svg></div>
+            <div><p class="cfg-card-title">Conexão com a API Totvs Moda</p><p class="cfg-card-desc">Parâmetros de acesso ao servidor ERP — dados fornecidos pela TI ou implantador Totvs</p></div>
+          </div>
+          <div class="cfg-card-body">
+            <div class="form-row">
+              <div class="form-label-group"><label class="form-label">URL Base da API</label><p class="form-hint">Endereço do servidor Totvs com porta. Exemplo: http://192.168.1.100:8051</p></div>
+              <div class="form-control">
+                <div class="input-group">
+                  <input class="form-input" type="url" id="apiUrl" value="http://totvs-server.empresa.local:8051" placeholder="http://host:porta" />
+                  <button class="btn-test" id="btnTestar" onclick="testarConexao()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    Testar
+                  </button>
+                </div>
+                <div class="conn-status idle" id="connStatus" style="margin-top:10px">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span id="connMsg">Clique em "Testar" para verificar a conexão.</span>
+                </div>
+              </div>
+            </div>
+            <div class="form-row two-col">
+              <div><label class="form-label">Usuário da API</label><input class="form-input" type="text" value="syncro_api" placeholder="usuario_api" /></div>
+              <div><label class="form-label">Senha da API</label>
+                <div class="pass-wrap">
+                  <input class="form-input" type="password" id="apiPass" value="S3cr3t@2026" />
+                  <button class="btn-show-pass" onclick="togglePass('apiPass',this)" aria-label="Mostrar senha">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="form-row two-col">
+              <div><label class="form-label">Código da Empresa (Totvs)</label><input class="form-input" type="number" value="1" placeholder="1" /></div>
+              <div><label class="form-label">Filiais Monitoradas</label><input class="form-input" type="text" value="1, 9, 11, 13" placeholder="Ex: 1, 2, 9, 11" /><p class="form-hint" style="margin-top:4px">Separe os códigos das filiais por vírgula</p></div>
+            </div>
+            <div class="form-row two-col">
+              <div><label class="form-label">Versão da API Totvs</label>
+                <select class="form-select"><option>12.1.2310 (atual)</option><option selected>12.1.33 (LTS)</option><option>12.1.27</option></select>
+              </div>
+              <div><label class="form-label">Timeout de Requisição</label>
+                <div class="input-group"><input class="form-input" type="number" value="30" min="5" max="120" /><span class="input-addon">segundos</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="cfg-card-footer">
+            <span class="footer-left">Última sincronização: 12/05/2026 às 08:42</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn-secondary" onclick="salvar(this,'Sincronização manual')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Sincronizar Agora</button>
+              <button class="btn-primary" onclick="salvar(this,'Integração Totvs')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Salvar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cfg-card">
+          <div class="cfg-card-header">
+            <div class="cfg-card-icon green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2dbf7e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+            <div><p class="cfg-card-title">Sincronização Automática</p><p class="cfg-card-desc">Agendamento da coleta de dados do ERP</p></div>
+          </div>
+          <div class="cfg-card-body">
+            <div class="toggle-row">
+              <div class="toggle-info"><p class="toggle-label">Sincronização automática ativa</p><p class="toggle-hint">Coleta os dados do ERP no intervalo configurado abaixo</p></div>
+              <label class="toggle" aria-label="Ativar sincronização automática"><input type="checkbox" checked /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="form-row two-col">
+              <div><label class="form-label">Intervalo de Sincronização</label>
+                <select class="form-select"><option>A cada 15 minutos</option><option>A cada 30 minutos</option><option selected>A cada 1 hora</option><option>A cada 2 horas</option><option>A cada 4 horas</option><option>Somente manual</option></select>
+              </div>
+              <div><label class="form-label">Janela Preferencial</label>
+                <div class="input-group"><input class="form-input" type="time" value="06:00" /><span class="input-addon">às</span><input class="form-input" type="time" value="22:00" /></div>
+                <p class="form-hint" style="margin-top:4px">Fora deste horário a sincronização não é executada</p>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><p class="toggle-label">Verificar certificado SSL</p><p class="toggle-hint">Recomendado em produção. Desative apenas em ambientes internos sem certificado</p></div>
+              <label class="toggle"><input type="checkbox" checked /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><p class="toggle-label">Retry automático em falha</p><p class="toggle-hint">Tenta novamente até 3× após erro de conexão antes de alertar</p></div>
+              <label class="toggle"><input type="checkbox" checked /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+          </div>
+          <div class="cfg-card-footer">
+            <span class="footer-left">Próxima sincronização: 12/05/2026 às 09:42</span>
+            <button class="btn-primary" onclick="salvar(this,'Sincronização automática')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Salvar</button>
+          </div>
+        </div>
+
+      </div><!-- /tab-totvs -->
+
+      <!-- ══════════════════════════════════════
+           TAB: SEGURANÇA
+      ══════════════════════════════════════ -->
+      <div class="tab-panel" id="tab-seguranca">
+
+        <!-- Nível geral de segurança -->
+        <div class="cfg-card">
+          <div class="cfg-card-header">
+            <div class="cfg-card-icon navy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a3068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <div>
+              <p class="cfg-card-title">Nível de Segurança da Conta</p>
+              <p class="cfg-card-desc">Pontuação calculada com base nas políticas ativas</p>
+            </div>
+          </div>
+          <div class="cfg-card-body">
+            <div class="form-row" style="align-items:center">
+              <div class="form-label-group"><label class="form-label">Pontuação Atual</label><p class="form-hint">Baseado nas políticas habilitadas nesta página</p></div>
+              <div class="form-control" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+                <div class="sec-level" id="secBars">
+                  <div class="sec-bar filled high"></div>
+                  <div class="sec-bar filled high"></div>
+                  <div class="sec-bar filled high"></div>
+                  <div class="sec-bar filled medium"></div>
+                  <div class="sec-bar"></div>
+                </div>
+                <span class="sec-level-text" id="secScore" style="color:var(--warn)">Bom — 4 / 5 critérios</span>
+                <span class="status-pill warn"><span class="status-dot"></span>Ative o 2FA para atingir nível Máximo</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Autenticação -->
+        <div class="cfg-card">
+          <div class="cfg-card-header">
+            <div class="cfg-card-icon red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+            <div><p class="cfg-card-title">Autenticação</p><p class="cfg-card-desc">Controle de acesso e autenticação em múltiplos fatores</p></div>
+          </div>
+          <div class="cfg-card-body">
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <p class="toggle-label">Autenticação de Dois Fatores (2FA)</p>
+                <p class="toggle-hint">Exige código de verificação além da senha. Recomendado para todos os usuários com acesso a dados pessoais (LGPD)</p>
+              </div>
+              <label class="toggle"><input type="checkbox" id="toggle2fa" /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="form-row">
+              <div class="form-label-group"><label class="form-label">Método de 2FA</label><p class="form-hint">Método utilizado quando o 2FA está ativo</p></div>
+              <div class="form-control">
+                <select class="form-select" style="max-width:280px"><option selected>Aplicativo Authenticator (TOTP)</option><option>E-mail com código OTP</option><option>SMS com código OTP</option></select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-label-group"><label class="form-label">Expiração de Sessão</label><p class="form-hint">Encerra a sessão automaticamente após inatividade</p></div>
+              <div class="form-control">
+                <select class="form-select" style="max-width:280px"><option>15 minutos</option><option>30 minutos</option><option selected>1 hora</option><option>2 horas</option><option>4 horas</option><option>8 horas (turno de trabalho)</option></select>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><p class="toggle-label">Logout automático ao fechar o navegador</p><p class="toggle-hint">Não mantém sessão entre fechamento e reabertura do navegador</p></div>
+              <label class="toggle"><input type="checkbox" checked /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="form-row">
+              <div class="form-label-group"><label class="form-label">Máx. tentativas de login</label><p class="form-hint">Conta bloqueada temporariamente após exceder o limite</p></div>
+              <div class="form-control" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+                <select class="form-select" style="max-width:120px"><option>3 tentativas</option><option selected>5 tentativas</option><option>10 tentativas</option></select>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#adb5bd" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <select class="form-select" style="max-width:160px"><option>Bloqueio 5 min</option><option selected>Bloqueio 15 min</option><option>Bloqueio 30 min</option><option>Bloqueio 1 hora</option></select>
+              </div>
+            </div>
+          </div>
+          <div class="cfg-card-footer">
+            <span class="footer-left">Política aplicada a todos os usuários</span>
+            <button class="btn-primary" onclick="salvar(this,'Autenticação')">Salvar</button>
+          </div>
+        </div>
+
+        <!-- Política de Senhas -->
+        <div class="cfg-card">
+          <div class="cfg-card-header">
+            <div class="cfg-card-icon warn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fd7e14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
+            <div><p class="cfg-card-title">Política de Senhas</p><p class="cfg-card-desc">Requisitos mínimos de complexidade e validade das senhas</p></div>
+          </div>
+          <div class="cfg-card-body">
+            <div class="form-row">
+              <div class="form-label-group"><label class="form-label">Comprimento mínimo</label></div>
+              <div class="form-control"><div class="input-group"><input class="form-input" type="number" value="12" min="8" max="64" style="max-width:80px" /><span class="input-addon">caracteres (mín. 8)</span></div></div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><p class="toggle-label">Exigir letras maiúsculas e minúsculas</p><p class="toggle-hint">Pelo menos 1 letra maiúscula e 1 minúscula na senha</p></div>
+              <label class="toggle"><input type="checkbox" checked /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><p class="toggle-label">Exigir números</p><p class="toggle-hint">Pelo menos 1 dígito numérico na senha</p></div>
+              <label class="toggle"><input type="checkbox" checked /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><p class="toggle-label">Exigir caracteres especiais</p><p class="toggle-hint">Pelo menos 1 símbolo: ! @ # $ % & * ( ) _ + = -</p></div>
+              <label class="toggle"><input type="checkbox" checked /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="form-row two-col">
+              <div><label class="form-label">Expiração de senha</label>
+                <select class="form-select"><option>Nunca expira</option><option>30 dias</option><option>60 dias</option><option selected>90 dias</option><option>180 dias</option></select>
+              </div>
+              <div><label class="form-label">Histórico de senhas</label>
+                <select class="form-select"><option>Sem restrição</option><option>Últimas 3 senhas</option><option selected>Últimas 5 senhas</option><option>Últimas 10 senhas</option></select>
+                <p class="form-hint" style="margin-top:4px">Impede reutilização das senhas recentes</p>
+              </div>
+            </div>
+          </div>
+          <div class="cfg-card-footer">
+            <span class="footer-left">Aplicada na próxima troca de senha</span>
+            <button class="btn-primary" onclick="salvar(this,'Política de senhas')">Salvar</button>
+          </div>
+        </div>
+
+        <!-- Controle de Acesso por IP -->
+        <div class="cfg-card">
+          <div class="cfg-card-header">
+            <div class="cfg-card-icon purple"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg></div>
+            <div><p class="cfg-card-title">Controle de Acesso por IP (Whitelist)</p><p class="cfg-card-desc">Restringe o acesso à plataforma apenas para os IPs cadastrados</p></div>
+          </div>
+          <div class="cfg-card-body">
+            <div class="toggle-row">
+              <div class="toggle-info"><p class="toggle-label">Ativar whitelist de IPs</p><p class="toggle-hint">Quando ativo, apenas os endereços IPs listados abaixo poderão acessar a plataforma. Certifique-se de incluir seu IP antes de salvar.</p></div>
+              <label class="toggle"><input type="checkbox" id="toggleIP" /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="form-row">
+              <div class="form-label-group"><label class="form-label">IPs Permitidos</label><p class="form-hint">Suporta IPv4, IPv6 e notação CIDR (ex: 10.0.0.0/24)</p></div>
+              <div class="form-control">
+                <div class="ip-list" id="ipList">
+                  <div class="ip-item"><span class="ip-addr">10.0.0.0/8</span><span class="ip-label">Rede interna</span><button class="btn-remove-ip" onclick="removerIP(this)" aria-label="Remover IP"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+                  <div class="ip-item"><span class="ip-addr">192.168.1.0/24</span><span class="ip-label">Escritório SP</span><button class="btn-remove-ip" onclick="removerIP(this)" aria-label="Remover IP"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+                  <div class="ip-item"><span class="ip-addr">177.66.14.22</span><span class="ip-label">Home office TI</span><button class="btn-remove-ip" onclick="removerIP(this)" aria-label="Remover IP"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+                </div>
+                <div class="add-ip-row">
+                  <input class="form-input" id="novoIP" type="text" placeholder="Ex: 189.20.0.0/16 ou 200.1.2.3" style="font-family:'Courier New',monospace;font-size:13px" />
+                  <button class="btn-secondary" onclick="adicionarIP()" style="white-space:nowrap;padding:9px 14px">+ Adicionar</button>
+                </div>
+                <p class="form-hint" style="margin-top:6px">Seu IP atual: <strong id="meuIP">Detectando...</strong></p>
+              </div>
+            </div>
+          </div>
+          <div class="cfg-card-footer">
+            <span class="footer-left" style="color:var(--error);font-weight:500">⚠ Salve somente após confirmar que seu IP está na lista</span>
+            <button class="btn-primary" onclick="salvar(this,'Controle de IPs')">Salvar</button>
+          </div>
+        </div>
+
+        <!-- Privacidade e Dados (LGPD) -->
+        <div class="cfg-card">
+          <div class="cfg-card-header">
+            <div class="cfg-card-icon green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2dbf7e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div>
+            <div><p class="cfg-card-title">Privacidade e Proteção de Dados (LGPD)</p><p class="cfg-card-desc">Controles de conformidade com a Lei Geral de Proteção de Dados</p></div>
+          </div>
+          <div class="cfg-card-body">
+            <div class="info-banner">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Criptografia TLS/HTTPS está sempre ativa em todas as comunicações. Dados em repouso são armazenados com AES-256. Esses controles são imutáveis pela interface.
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><p class="toggle-label">Mascaramento de CPF na interface</p><p class="toggle-hint">Exibe o CPF no formato ***.***.***-** para perfis sem permissão de visualização completa</p></div>
+              <label class="toggle"><input type="checkbox" checked /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><p class="toggle-label">Mascaramento de e-mail na listagem</p><p class="toggle-hint">Exibe apenas os primeiros 3 caracteres + domínio para perfis sem permissão completa</p></div>
+              <label class="toggle"><input type="checkbox" /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><p class="toggle-label">Permitir exportação de dados pessoais (CSV)</p><p class="toggle-hint">Controla se usuários com perfil "Editor" podem exportar dados de cadastro de pessoa. Administradores sempre podem.</p></div>
+              <label class="toggle"><input type="checkbox" checked /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><p class="toggle-label">Registrar justificativa ao exportar dados pessoais</p><p class="toggle-hint">Obriga o usuário a informar o motivo da exportação antes do download — boa prática de auditoria para LGPD</p></div>
+              <label class="toggle"><input type="checkbox" checked /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+          </div>
+          <div class="cfg-card-footer">
+            <span class="footer-left">Em conformidade com LGPD — Lei nº 13.709/2018</span>
+            <button class="btn-primary" onclick="salvar(this,'Privacidade LGPD')">Salvar</button>
+          </div>
+        </div>
+
+        <!-- Atalho para Audit Log -->
+        <div class="cfg-card" style="border-color:rgba(26,48,104,0.2)">
+          <div class="cfg-card-header" style="background:linear-gradient(135deg,rgba(26,48,104,0.05) 0%,rgba(45,191,126,0.05) 100%)">
+            <div class="cfg-card-icon navy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a3068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+            <div style="flex:1"><p class="cfg-card-title">Registro de Auditoria</p><p class="cfg-card-desc">O histórico completo de eventos foi movido para uma página dedicada com filtros avançados e exportação</p></div>
+            <a href="auditlog.html" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:8px;background:linear-gradient(135deg,var(--navy) 0%,#2a4a9a 100%);color:#fff;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;transition:filter 0.18s" onmouseover="this.style.filter='brightness(1.12)'" onmouseout="this.style.filter=''">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              Abrir Audit Log
+            </a>
+          </div>
+        </div>
+
+      </div><!-- /tab-seguranca -->
+
+      <!-- ══════════════════════════════════════
+           TAB: NOTIFICAÇÕES
+      ══════════════════════════════════════ -->
+      <div class="tab-panel" id="tab-notificacoes">
+
+        <div class="cfg-card">
+          <div class="cfg-card-header">
+            <div class="cfg-card-icon warn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fd7e14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+            <div><p class="cfg-card-title">Alertas por E-mail</p><p class="cfg-card-desc">Configure quando a SyncroHUB deve notificar sua equipe</p></div>
+          </div>
+          <div class="cfg-card-body">
+            <div class="form-row two-col">
+              <div><label class="form-label">E-mail de destinatário padrão</label><input class="form-input" type="email" value="ti@empresa.com.br" /></div>
+              <div><label class="form-label">CC (cópia)</label><input class="form-input" type="text" value="gerencia@empresa.com.br" placeholder="email1@, email2@..." /></div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><p class="toggle-label">Alertar em erros críticos de sincronização</p><p class="toggle-hint">Falha total de conexão com a API Totvs por mais de 2 ciclos consecutivos</p></div>
+              <label class="toggle"><input type="checkbox" checked /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><p class="toggle-label">Alertar quando novos erros críticos forem detectados</p><p class="toggle-hint">Enviado ao final de cada sincronização quando há novos produtos ou pessoas com erro crítico</p></div>
+              <label class="toggle"><input type="checkbox" checked /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><p class="toggle-label">Enviar relatório resumido semanal</p><p class="toggle-hint">Panorama consolidado de qualidade de dados enviado toda segunda-feira às 08h</p></div>
+              <label class="toggle"><input type="checkbox" checked /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><p class="toggle-label">Alertar tentativas de login suspeitas</p><p class="toggle-hint">Envia e-mail imediato ao detectar 3 ou mais tentativas falhas de um IP desconhecido</p></div>
+              <label class="toggle"><input type="checkbox" checked /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><p class="toggle-label">Notificar exportações de dados sensíveis</p><p class="toggle-hint">Envia cópia ao responsável a cada exportação de dados de Pessoa (LGPD)</p></div>
+              <label class="toggle"><input type="checkbox" /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+          </div>
+          <div class="cfg-card-footer">
+            <button class="btn-secondary" onclick="salvar(this,'Teste de e-mail')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.56 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9a16 16 0 0 0 6 6l.81-.81a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16a1.94 1.94 0 0 1-.81.92z"/></svg>Enviar E-mail de Teste</button>
+            <button class="btn-primary" onclick="salvar(this,'Notificações')">Salvar</button>
+          </div>
+        </div>
+
+      </div><!-- /tab-notificacoes -->
+
+      <!-- ══════════════════════════════════════
+           TAB: USUÁRIOS
+      ══════════════════════════════════════ -->
+      <div class="tab-panel" id="tab-usuarios">
+
+        <div class="cfg-card">
+          <div class="cfg-card-header">
+            <div class="cfg-card-icon navy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a3068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <div><p class="cfg-card-title">Usuários e Permissões</p><p class="cfg-card-desc">Gerencie quem tem acesso à plataforma e com qual nível de permissão</p></div>
+          </div>
+          <div class="cfg-card-body">
+            <!-- Info sobre perfis -->
+            <div class="info-banner" style="margin-bottom:0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span><strong>Administrador:</strong> acesso total + configurações. &nbsp;<strong>Editor:</strong> leitura + exportação. &nbsp;<strong>Visualizador:</strong> somente leitura, CPF/e-mail mascarados.</span>
+            </div>
+            <!-- Lista de usuários -->
+            <div class="user-row">
+              <div class="user-avatar" style="background:linear-gradient(135deg,#1a3068,#2dbf7e)">JS</div>
+              <div class="user-info"><p class="user-name">João Silva</p><p class="user-email">joao.silva@syncrohub.com.br</p></div>
+              <span class="user-role-badge admin">Administrador</span>
+              <span class="status-pill ok" style="margin-left:8px"><span class="status-dot"></span>Ativo</span>
+            </div>
+            <div class="user-row">
+              <div class="user-avatar" style="background:linear-gradient(135deg,#2dbf7e,#0a8fa3)">MS</div>
+              <div class="user-info"><p class="user-name">Maria Souza</p><p class="user-email">maria.souza@empresa.com.br</p></div>
+              <span class="user-role-badge editor">Editor</span>
+              <span class="status-pill ok" style="margin-left:8px"><span class="status-dot"></span>Ativo</span>
+            </div>
+            <div class="user-row">
+              <div class="user-avatar" style="background:linear-gradient(135deg,#6c757d,#495057)">CR</div>
+              <div class="user-info"><p class="user-name">Carlos Ramos</p><p class="user-email">carlos.ramos@empresa.com.br</p></div>
+              <span class="user-role-badge viewer">Visualizador</span>
+              <span class="status-pill warn" style="margin-left:8px"><span class="status-dot"></span>Pendente</span>
+            </div>
+          </div>
+          <div class="cfg-card-footer">
+            <span class="footer-left">3 usuários · 1 pendente de ativação</span>
+            <button class="btn-primary" onclick="salvar(this,'Convidar usuário')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Convidar Usuário</button>
+          </div>
+        </div>
+
+        <!-- Zona de perigo -->
+        <div class="cfg-card" style="border-color:rgba(220,53,69,0.25)">
+          <div class="cfg-card-header" style="background:rgba(220,53,69,0.04)">
+            <div class="cfg-card-icon red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+            <div><p class="cfg-card-title" style="color:var(--error)">Zona de Perigo</p><p class="cfg-card-desc">Ações irreversíveis — execute apenas se tiver certeza</p></div>
+          </div>
+          <div class="cfg-card-body">
+            <div class="toggle-row">
+              <div class="toggle-info"><p class="toggle-label">Revogar todas as sessões ativas</p><p class="toggle-hint">Desconecta imediatamente todos os usuários logados na plataforma</p></div>
+              <button class="btn-danger" onclick="confirmarAcao('Revogar sessões','Deseja desconectar todos os usuários agora?')">Revogar Sessões</button>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><p class="toggle-label">Redefinir chave de API Totvs</p><p class="toggle-hint">Gera uma nova chave e invalida a anterior — exige nova configuração da integração</p></div>
+              <button class="btn-danger" onclick="confirmarAcao('Redefinir chave','Esta ação irá interromper a sincronização até a nova chave ser configurada.')">Redefinir Chave</button>
+            </div>
+            <div class="toggle-row" style="border-bottom:none">
+              <div class="toggle-info"><p class="toggle-label">Limpar cache de dados sincronizados</p><p class="toggle-hint">Remove todos os dados sincronizados do ERP — a próxima sincronização irá recarregar tudo</p></div>
+              <button class="btn-danger" onclick="confirmarAcao('Limpar cache','Todos os dados em cache serão removidos. Continue?')">Limpar Cache</button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /tab-usuarios -->
+
+    </section>
+  </main>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toastMsg">Salvo com sucesso!</span>
+</div>
+
+<script>
+/* ══ SIDEBAR ══ */
+const sidebar = document.getElementById('sidebar');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
+let sidebarPinned = localStorage.getItem('sidebar-pinned') === 'true';
+
+function applyPin() {
+  document.body.classList.toggle('sidebar-pinned', sidebarPinned);
+  const btn = document.getElementById('pinBtn');
+  if (btn) btn.classList.toggle('pinned', sidebarPinned);
+  if (sidebarPinned) { sidebar.classList.add('open'); sidebarOverlay.classList.remove('visible'); }
+  else { sidebar.classList.remove('open'); }
+}
+function togglePin() {
+  sidebarPinned = !sidebarPinned;
+  localStorage.setItem('sidebar-pinned', sidebarPinned);
+  applyPin();
+}
+function toggleSidebar() {
+  if (sidebarPinned) return;
+  const open = sidebar.classList.toggle('open');
+  sidebarOverlay.classList.toggle('visible', open);
+}
+
+const btnGestaoOp     = document.getElementById('btnGestaoOp');
+const submenuGestaoOp = document.getElementById('submenuGestaoOp');
+btnGestaoOp.addEventListener('click', () => {
+  const isOpen = submenuGestaoOp.classList.toggle('open');
+  btnGestaoOp.classList.toggle('open', isOpen);
+  btnGestaoOp.setAttribute('aria-expanded', isOpen);
+});
+applyPin();
+
+/* ══ PROFILE DROPDOWN ══ */
+const btnProfile  = document.getElementById('btnProfile');
+const dropProfile = document.getElementById('dropdownProfile');
+btnProfile.addEventListener('click', e => { e.stopPropagation(); const o = dropProfile.classList.toggle('open'); btnProfile.setAttribute('aria-expanded',o); });
+document.addEventListener('click', () => { dropProfile.classList.remove('open'); btnProfile.setAttribute('aria-expanded','false'); });
+
+/* ══ TABS ══ */
+document.querySelectorAll('.config-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.config-tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    tab.setAttribute('aria-selected','true');
+    const panel = document.getElementById('tab-' + tab.dataset.tab);
+    if (panel) panel.classList.add('active');
+  });
+});
+
+/* ══ PASSWORD TOGGLE ══ */
+function togglePass(id, btn) {
+  const inp = document.getElementById(id);
+  if (!inp) return;
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  btn.querySelector('svg').setAttribute('opacity', inp.type === 'text' ? '0.5' : '1');
+}
+
+/* ══ IP WHITELIST ══ */
+function removerIP(btn) {
+  btn.closest('.ip-item').remove();
+  showToast('IP removido. Salve para confirmar.');
+}
+function adicionarIP() {
+  const inp = document.getElementById('novoIP');
+  const val = inp.value.trim();
+  if (!val) return;
+  const item = document.createElement('div');
+  item.className = 'ip-item';
+  item.innerHTML = `<span class="ip-addr">${val}</span><span class="ip-label">Novo</span><button class="btn-remove-ip" onclick="removerIP(this)" aria-label="Remover IP"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
+  document.getElementById('ipList').appendChild(item);
+  inp.value = '';
+}
+
+/* Detectar IP do usuário (simulado) */
+document.getElementById('meuIP').textContent = '192.168.1.45 (rede local)';
+
+/* ══ TESTAR CONEXÃO ══ */
+function testarConexao() {
+  const btn    = document.getElementById('btnTestar');
+  const status = document.getElementById('connStatus');
+  const msg    = document.getElementById('connMsg');
+  btn.classList.add('loading');
+  btn.querySelector('svg').innerHTML = '<path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>';
+  status.className = 'conn-status idle';
+  msg.textContent = 'Testando conexão...';
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    btn.querySelector('svg').innerHTML = '<polyline points="20 6 9 17 4 12"/>';
+    const ok = Math.random() > 0.25;
+    if (ok) {
+      status.className = 'conn-status ok';
+      msg.textContent = 'Conexão estabelecida com sucesso — Totvs Moda 12.1.33 · Empresa 1 · Latência 48ms';
+    } else {
+      status.className = 'conn-status error';
+      msg.textContent = 'Falha na conexão: timeout ao alcançar o servidor. Verifique a URL e as credenciais.';
+    }
+  }, 1800);
+}
+
+/* ══ SALVAR ══ */
+function salvar(btn, label) {
+  const orig = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>Salvando...';
+  setTimeout(() => { btn.innerHTML = orig; btn.disabled = false; showToast(label + ' salvo com sucesso!'); }, 900);
+}
+
+/* ══ CONFIRMAR AÇÃO PERIGOSA ══ */
+function confirmarAcao(titulo, msg) {
+  if (confirm(titulo + '\n\n' + msg)) showToast(titulo + ' executado com sucesso.');
+}
+
+/* ══ TOAST ══ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>
