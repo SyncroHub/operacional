@@ -1,0 +1,10 @@
+/* ── Progress ── */
+.prog-wrap  { margin-top: 8px; }
+.prog-bar   { height: 100%; border-radius: 99px; transition: width .4s; }
+.prog-row   { display: flex; justify-content: space-between; font-size: 11px; color: var(--sub); margin-bottom: 5px; }
+.prog-track { height: 7px; background: #f1f3f5; border-radius: 99px; overflow: hidden; }
+.prog-fill  { height: 100%; border-radius: 99px; transition: width .7s cubic-bezier(.4,0,.2,1); }
+.fill-green { background: var(--green); }
+.fill-amber { background: var(--amber); }
+.fill-red   { background: var(--red); }
+.fill-navy  { background: var(--navy); }

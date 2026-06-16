@@ -4,6 +4,6 @@ import HtmlPage from "@/lib/HtmlPage";
 export const metadata = { title: "SyncroHUB — Compras" };
 
 export default function ComprasPage() {
-  const { css, sections } = loadLegacyPage("compras.html");
-  return <HtmlPage css={css} sections={sections} />;
+  const { css, stylesheets, sections } = loadLegacyPage("admin.html");
+  return <HtmlPage css={css} stylesheets={stylesheets} sections={sections} />;
 }

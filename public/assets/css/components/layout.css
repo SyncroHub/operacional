@@ -1,0 +1,170 @@
+/* ── Layout — CNS App v2 ─────────────────────────────────────── */
+
+.layout, .app { display: flex; min-height: 100vh; }
+
+.main {
+  margin-left: var(--sidebar-w, 252px);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--bg, #f7f8f9);
+  transition: margin-left .28s cubic-bezier(.4,0,.2,1);
+}
+
+/* ── Top header (Stripe-style) ──────────────────────────────── */
+.header {
+  background: var(--white, #fff);
+  border-bottom: 1px solid var(--border, #eaecf0);
+  padding: 0 32px;
+  height: var(--header-h, 64px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  gap: 14px;
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(16,24,40,.10));
+}
+
+.header-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text, #101828);
+  letter-spacing: -0.2px;
+}
+.header-sub {
+  font-size: 12px;
+  color: var(--sub, #667085);
+  margin-top: 1px;
+}
+.header-logo {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy, #1a3068);
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.header-logo::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: var(--green, #2dbf7e);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.header-logo em { font-style: normal; color: var(--green, #2dbf7e); }
+.header-page {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text, #101828);
+  padding-left: 8px;
+}
+.header-badge {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(45,191,126,.10);
+  color: var(--green, #2dbf7e);
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid rgba(45,191,126,.25);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* ── Content area ───────────────────────────────────────────── */
+.content {
+  padding: 28px;
+  flex: 1;
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* ── Page helpers ───────────────────────────────────────────── */
+.page { display: none; animation: fadeUp .22s; }
+.page.active { display: block; }
+
+.page-header {
+  margin-bottom: 24px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text, #101828);
+  letter-spacing: -0.4px;
+  line-height: 1.2;
+}
+.page-sub {
+  font-size: 14px;
+  color: var(--sub, #667085);
+  margin-top: 5px;
+  max-width: 560px;
+  line-height: 1.6;
+}
+
+/* ── Grid helpers ───────────────────────────────────────────── */
+.g2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+/* ── Overlay (mobile) ───────────────────────────────────────── */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(16,24,40,.40);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  z-index: 99;
+}
+.overlay.open { display: block; }
+
+/* ── Hamburger ──────────────────────────────────────────────── */
+.btn-hamburger {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 7px;
+  color: var(--navy, #1a3068);
+  display: flex;
+  align-items: center;
+  transition: background var(--t-fast, 150ms);
+  flex-shrink: 0;
+}
+.btn-hamburger:hover { background: var(--neutral-100, #f0f2f5); }
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 1023px) {
+  .main { margin-left: 0; }
+  .btn-hamburger { display: flex; }
+}
+@media (min-width: 1024px) {
+  .sidebar { transform: none; transition: none; }
+  .btn-hamburger { display: none !important; }
+  .overlay { display: none !important; }
+  .main { margin-left: var(--sidebar-w, 252px); }
+}
+@media (max-width: 900px) {
+  .g4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .g2, .g3, .g4 { grid-template-columns: 1fr; }
+  .content  { padding: 16px; }
+  .page-title { font-size: 18px; }
+}
+@media (max-width: 480px) {
+  .content { padding: 14px; }
+  .header  { padding: 0 16px; }
+}

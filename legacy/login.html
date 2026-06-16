@@ -1,0 +1,293 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SyncroHUB — Entrar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/pages/login.css"/>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- ── COLUNA ESQUERDA ── -->
+  <div class="col-left">
+    <div class="logo"><span class="logo-dot"></span>CNS<span>Online</span></div>
+    <h1>Bem-vindo de volta ao painel de dados</h1>
+    <p>Acesso unificado ao sistema — painel administrativo, supervisão e loja em um único lugar.</p>
+
+    <svg class="illustration" viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="140" cy="140" r="120" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+      <circle cx="140" cy="140" r="90"  stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+      <circle cx="140" cy="140" r="60"  stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
+      <line x1="140" y1="140" x2="60"  y2="60"  stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="140" y1="140" x2="220" y2="60"  stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="140" y1="140" x2="220" y2="200" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="140" y1="140" x2="60"  y2="200" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="140" y1="140" x2="140" y2="30"  stroke="rgba(255,255,255,0.20)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="140" y1="140" x2="140" y2="250" stroke="rgba(255,255,255,0.20)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="140" y1="140" x2="30"  y2="140" stroke="rgba(255,255,255,0.20)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="140" y1="140" x2="250" y2="140" stroke="rgba(255,255,255,0.20)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <circle cx="60"  cy="60"  r="18" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+      <circle cx="220" cy="60"  r="18" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+      <circle cx="220" cy="200" r="18" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+      <circle cx="60"  cy="200" r="18" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+      <circle cx="140" cy="30"  r="12" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+      <circle cx="140" cy="250" r="12" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+      <circle cx="30"  cy="140" r="12" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+      <circle cx="250" cy="140" r="12" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+      <circle cx="60"  cy="60"  r="5" fill="#fff" opacity="0.8"/>
+      <circle cx="220" cy="60"  r="5" fill="#2dbf7e" opacity="0.9"/>
+      <circle cx="220" cy="200" r="5" fill="#fff" opacity="0.8"/>
+      <circle cx="60"  cy="200" r="5" fill="#2dbf7e" opacity="0.9"/>
+      <circle cx="140" cy="140" r="36" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.6)" stroke-width="2"/>
+      <circle cx="140" cy="140" r="24" fill="rgba(255,255,255,0.28)" stroke="rgba(255,255,255,0.8)" stroke-width="1.5"/>
+      <path d="M130 133 A12 12 0 0 1 150 133" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <polyline points="148,128 150,133 145,134" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M150 147 A12 12 0 0 1 130 147" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <polyline points="132,152 130,147 135,146" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="140" cy="140" r="42" stroke="rgba(255,255,255,0.15)" stroke-width="1">
+        <animate attributeName="r" values="42;56;42" dur="3s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.15;0;0.15" dur="3s" repeatCount="indefinite"/>
+      </circle>
+    </svg>
+  </div>
+
+  <!-- ── COLUNA DIREITA ── -->
+  <div class="col-right">
+
+    <!-- Painel: Login -->
+    <div id="panel-login">
+      <h2>Entrar</h2>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="email">Email</label>
+          <div class="input-wrap">
+            <span class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/>
+              </svg>
+            </span>
+            <input id="email" type="email" name="email" placeholder="Digite seu email" autocomplete="email" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="senha">Senha</label>
+          <div class="input-wrap">
+            <span class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </span>
+            <input id="senha" type="password" name="senha" placeholder="Digite sua senha" autocomplete="current-password" required />
+            <button type="button" class="toggle-pw" aria-label="Mostrar ou ocultar senha" onclick="togglePw()">
+              <svg id="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p id="loginError" class="msg-error">Email ou senha incorretos.</p>
+
+        <button type="submit" class="btn-submit">Entrar</button>
+
+        <button type="button" class="link-forgot" onclick="mostrarRecuperacao()">Esqueceu a senha?</button>
+      </form>
+    </div>
+
+    <!-- Painel: Recuperar Senha -->
+    <div id="panel-recovery" style="display:none">
+      <h2>Recuperar Senha</h2>
+      <p class="panel-sub">Informe seu email cadastrado e enviaremos as instruções de recuperação.</p>
+      <form id="recoveryForm" novalidate>
+        <div class="field">
+          <label for="r-email">Email cadastrado</label>
+          <div class="input-wrap">
+            <span class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/>
+              </svg>
+            </span>
+            <input id="r-email" type="email" name="r-email" placeholder="Digite seu email" autocomplete="email" required />
+          </div>
+        </div>
+
+        <p id="recoveryError" class="msg-error"></p>
+        <p id="recoveryOk"    class="msg-success"></p>
+
+        <button type="submit" class="btn-submit">Enviar Instruções</button>
+
+        <button type="button" class="btn-back" onclick="voltarLogin()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+          </svg>
+          Voltar ao login
+        </button>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const SESSION_KEY = 'adm_user'
+
+  /* ── Usuários do sistema (mock — migrar para API)
+     tipo: super_admin | supervisao_geral | supervisao_regional | loja    */
+  const USERS = [
+    // Super Admin
+    { email:'lazaro@cnsonline.com.br', senha:'1234', nome:'Lázaro de Macêdo', tipo:'super_admin', nivel:5, lojasIds:[], lojaId:null, lojaNome:null },
+    { email:'afonso@cnsonline.com.br', senha:'1234', nome:'Afonso Tarsitano', tipo:'super_admin', nivel:5, lojasIds:[], lojaId:null, lojaNome:null },
+    // PDV
+    { email:'cnspatiopaulista@cnsonline.com.br',  senha:'1234', nome:'LFSP PATIO PAULISTA',       tipo:'pdv', nivel:1, lojasIds:[1],   lojaId:1,   lojaNome:'LFSP PATIO PAULISTA' },
+    { email:'cnsigcampinas@cnsonline.com.br',     senha:'1234', nome:'LFSP IG CAMPINAS',           tipo:'pdv', nivel:1, lojasIds:[2],   lojaId:2,   lojaNome:'LFSP IG CAMPINAS' },
+    { email:'cnseldorado@cnsonline.com.br',       senha:'1234', nome:'LFSP ELDORADO',              tipo:'pdv', nivel:1, lojasIds:[3],   lojaId:3,   lojaNome:'LFSP ELDORADO' },
+    { email:'cnsmooca@cnsonline.com.br',          senha:'1234', nome:'LFSP MOOCA',                 tipo:'pdv', nivel:1, lojasIds:[4],   lojaId:4,   lojaNome:'LFSP MOOCA' },
+    { email:'cnsparksaocaetano@cnsonline.com.br', senha:'1234', nome:'LFSP PARK SAO CAETANO',      tipo:'pdv', nivel:1, lojasIds:[5],   lojaId:5,   lojaNome:'LFSP PARK SAO CAETANO' },
+    { email:'cnsbourbon@cnsonline.com.br',        senha:'1234', nome:'LFSP BOURBON',               tipo:'pdv', nivel:1, lojasIds:[6],   lojaId:6,   lojaNome:'LFSP BOURBON' },
+    { email:'cnsecommerce@cnsonline.com.br',      senha:'1234', nome:'LFSP E-COMMERCE',            tipo:'pdv', nivel:1, lojasIds:[7],   lojaId:7,   lojaNome:'LFSP E-COMMERCE' },
+    { email:'cnsoutletgrandesp@cnsonline.com.br', senha:'1234', nome:'LFSP OUTLET GR SAO PAULO',   tipo:'pdv', nivel:1, lojasIds:[8],   lojaId:8,   lojaNome:'LFSP OUTLET GR SAO PAULO' },
+    { email:'cnsoutletcatarina@cnsonline.com.br', senha:'1234', nome:'LFSP OUTLET CATARINA',       tipo:'pdv', nivel:1, lojasIds:[9],   lojaId:9,   lojaNome:'LFSP OUTLET CATARINA' },
+    { email:'cnsjardimsul@cnsonline.com.br',      senha:'1234', nome:'LFSP JARDIM SUL',            tipo:'pdv', nivel:1, lojasIds:[10],  lojaId:10,  lojaNome:'LFSP JARDIM SUL' },
+    { email:'cnsuniaodeosasco@cnsonline.com.br',  senha:'1234', nome:'LFSP UNIAO DE OSASCO',       tipo:'pdv', nivel:1, lojasIds:[11],  lojaId:11,  lojaNome:'LFSP UNIAO DE OSASCO' },
+    { email:'cnspiracicaba@cnsonline.com.br',     senha:'1234', nome:'LFSP PIRACICABA',            tipo:'pdv', nivel:1, lojasIds:[12],  lojaId:12,  lojaNome:'LFSP PIRACICABA' },
+    { email:'cnsabc@cnsonline.com.br',            senha:'1234', nome:'LFSP ABC',                   tipo:'pdv', nivel:1, lojasIds:[15],  lojaId:15,  lojaNome:'LFSP ABC' },
+    { email:'cnstambore@cnsonline.com.br',        senha:'1234', nome:'LFSP TAMBORE',               tipo:'pdv', nivel:1, lojasIds:[16],  lojaId:16,  lojaNome:'LFSP TAMBORE' },
+    { email:'cnsoutletitupeva@cnsonline.com.br',  senha:'1234', nome:'LFSP OUTLET ITUPEVA',        tipo:'pdv', nivel:1, lojasIds:[17],  lojaId:17,  lojaNome:'LFSP OUTLET ITUPEVA' },
+    { email:'cnsoutletimigrantes@cnsonline.com.br',senha:'1234',nome:'LFSP OUTLET IMIGRANTES',     tipo:'pdv', nivel:1, lojasIds:[18],  lojaId:18,  lojaNome:'LFSP OUTLET IMIGRANTES' },
+    { email:'cnscatuai@cnsonline.com.br',         senha:'1234', nome:'AAA CATUAI',                 tipo:'pdv', nivel:1, lojasIds:[100], lojaId:100, lojaNome:'AAA CATUAI' },
+    { email:'cnscenternorte@cnsonline.com.br',    senha:'1234', nome:'CNS CENTER NORTE',           tipo:'pdv', nivel:1, lojasIds:[102], lojaId:102, lojaNome:'CNS CENTER NORTE' },
+    { email:'cnsmueller@cnsonline.com.br',        senha:'1234', nome:'LGD MUELLER',                tipo:'pdv', nivel:1, lojasIds:[105], lojaId:105, lojaNome:'LGD MUELLER' },
+    { email:'cnsparkbarigui@cnsonline.com.br',    senha:'1234', nome:'MAM PARK BARIGUI',           tipo:'pdv', nivel:1, lojasIds:[106], lojaId:106, lojaNome:'MAM PARK BARIGUI' },
+    { email:'cnsigportoalegre@cnsonline.com.br',  senha:'1234', nome:'MC IG PORTO ALEGRE',         tipo:'pdv', nivel:1, lojasIds:[107], lojaId:107, lojaNome:'MC IG PORTO ALEGRE' },
+    { email:'cnsoutletbrasilia@cnsonline.com.br', senha:'1234', nome:'ML OUTLET BRASILIA',         tipo:'pdv', nivel:1, lojasIds:[108], lojaId:108, lojaNome:'ML OUTLET BRASILIA' },
+    { email:'cnsdompedro@cnsonline.com.br',       senha:'1234', nome:'PMB DOM PEDRO',              tipo:'pdv', nivel:1, lojasIds:[109], lojaId:109, lojaNome:'PMB DOM PEDRO' },
+    { email:'cnsparkjundiai@cnsonline.com.br',    senha:'1234', nome:'AA PARK JUNDIAI',            tipo:'pdv', nivel:1, lojasIds:[111], lojaId:111, lojaNome:'AA PARK JUNDIAI' },
+    { email:'cnsoutletplatinum@cnsonline.com.br', senha:'1234', nome:'LS OUTLET NOVO HAMBURGO',    tipo:'pdv', nivel:1, lojasIds:[112], lojaId:112, lojaNome:'LS OUTLET NOVO HAMBURGO' },
+    { email:'cnsibirapuera126@cnsonline.com.br',  senha:'1234', nome:'CNS IBIRAPUERA',             tipo:'pdv', nivel:1, lojasIds:[126], lojaId:126, lojaNome:'CNS IBIRAPUERA' },
+    { email:'cnsflamboyant127@cnsonline.com.br',  senha:'1234', nome:'GRA FLAMBOYANT',             tipo:'pdv', nivel:1, lojasIds:[127], lojaId:127, lojaNome:'GRA FLAMBOYANT' },
+  ]
+
+  const CARGO_LABEL = {
+    super_admin:         'Super Admin',
+    supervisao_geral:    'Supervisão Geral',
+    supervisao_regional: 'Supervisão Regional',
+    loja:                'Loja',
+    pdv:                 'PDV',
+    financeiro:          'Financeiro',
+    compras:             'Compras',
+    rh_pessoal:          'RH / Pessoal',
+    administrativo:      'Administrativo',
+  }
+
+  // Tipos que acessam o painel administrativo (não a tela de loja)
+  const TIPOS_ADMIN = new Set([
+    'super_admin','supervisao_geral','supervisao_regional',
+    'financeiro','compras','rh_pessoal','administrativo',
+  ])
+
+  // Redireciona se já há sessão ativa
+  ;(function() {
+    const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null')
+    if (!s) return
+    if (TIPOS_ADMIN.has(s.tipo)) { window.location.replace('painel.html'); return }
+    if (s.tipo === 'pdv')        { window.location.replace('pdv.html');   return }
+    window.location.replace('vendas.html')
+  })()
+
+  // Toggle mostrar/ocultar senha
+  function togglePw() {
+    const input = document.getElementById('senha')
+    const icon  = document.getElementById('eye-icon')
+    const show  = input.type === 'password'
+    input.type  = show ? 'text' : 'password'
+    icon.innerHTML = show
+      ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>'
+      : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
+  }
+
+  // Carrega usuários criados no painel admin (localStorage)
+  function _getAllUsers() {
+    try {
+      const extra = JSON.parse(localStorage.getItem('adm_usuarios_mock') || 'null')
+      if (!extra) return USERS
+      // mescla: hardcoded tem prioridade (não sobrescreve super admins seed)
+      const emails = USERS.map(u => u.email)
+      const fromAdmin = extra
+        .filter(u => !emails.includes(u.email) && u.ativo !== false)
+        .map(u => ({ ...u, senha: u.senha || '1234' }))
+      return [...USERS, ...fromAdmin]
+    } catch { return USERS }
+  }
+
+  // Submit login
+  document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault()
+    const email = document.getElementById('email').value.trim().toLowerCase()
+    const senha = document.getElementById('senha').value
+    const err   = document.getElementById('loginError')
+
+    const user = _getAllUsers().find(u => u.email === email && u.senha === senha)
+    if (!user) { err.classList.add('show'); document.getElementById('senha').focus(); return }
+    err.classList.remove('show')
+
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+      nome: user.nome, cargo: CARGO_LABEL[user.tipo] || user.tipo,
+      email: user.email, tipo: user.tipo, nivel: user.nivel,
+      lojasIds: user.lojasIds, lojaId: user.lojaId,
+      tiposAcesso: user.tiposAcesso || [],
+      roles: [user.tipo],
+    }))
+
+    if (TIPOS_ADMIN.has(user.tipo)) {
+      window.location.href = 'painel.html'
+    } else {
+      const lojaNome = user.lojaNome || user.nome || ''
+      sessionStorage.setItem('pvd_loja', lojaNome)
+      localStorage.setItem('pvd_loja',   lojaNome)
+      window.location.href = user.tipo === 'pdv' ? 'pdv.html' : 'vendas.html'
+    }
+  })
+
+  // Painel: recuperação de senha
+  function mostrarRecuperacao() {
+    document.getElementById('panel-login').style.display    = 'none'
+    document.getElementById('panel-recovery').style.display = ''
+    document.getElementById('recoveryError').classList.remove('show')
+    document.getElementById('recoveryOk').classList.remove('show')
+    document.getElementById('r-email').value = ''
+    setTimeout(() => document.getElementById('r-email').focus(), 50)
+  }
+
+  function voltarLogin() {
+    document.getElementById('panel-recovery').style.display = 'none'
+    document.getElementById('panel-login').style.display    = ''
+    document.getElementById('loginError').classList.remove('show')
+    setTimeout(() => document.getElementById('email').focus(), 50)
+  }
+
+  document.getElementById('recoveryForm').addEventListener('submit', function(e) {
+    e.preventDefault()
+    const email = document.getElementById('r-email').value.trim().toLowerCase()
+    const err   = document.getElementById('recoveryError')
+    const ok    = document.getElementById('recoveryOk')
+    err.classList.remove('show'); ok.classList.remove('show')
+
+    if (!email) { err.textContent = 'Informe seu email.'; err.classList.add('show'); return }
+    if (!_getAllUsers().some(u => u.email === email)) {
+      err.textContent = 'Email não encontrado no sistema.'
+      err.classList.add('show')
+      return
+    }
+    ok.textContent = 'Instruções enviadas! Verifique sua caixa de entrada.'
+    ok.classList.add('show')
+    document.getElementById('r-email').value = ''
+  })
+</script>
+</body>
+</html>
