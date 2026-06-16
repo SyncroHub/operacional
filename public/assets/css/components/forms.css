@@ -1,0 +1,116 @@
+/* ── Forms — CNS App v2 (Stripe-style inputs) ───────────────── */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+.field:last-child { margin-bottom: 0; }
+
+.flabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--neutral-600, #475467);
+  letter-spacing: 0.01em;
+}
+
+/* ── Base input ─────────────────────────────────────────────── */
+.input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  font-family: var(--font-sans, 'Inter', sans-serif);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text, #101828);
+  background: var(--white, #fff);
+  border: 1.5px solid var(--border, #eaecf0);
+  border-radius: 8px;
+  outline: none;
+  box-shadow: 0 1px 2px 0 rgba(16,24,40,.05);
+  transition:
+    border-color var(--t-fast, 150ms),
+    box-shadow var(--t-fast, 150ms),
+    background var(--t-fast, 150ms);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.input::placeholder { color: var(--neutral-400, #8c95a6); }
+.input:hover  { border-color: var(--neutral-300, #b8bfcc); }
+.input:focus  {
+  border-color: var(--navy, #1a3068);
+  background: #fff;
+  box-shadow: 0 1px 2px 0 rgba(16,24,40,.05), 0 0 0 3px rgba(26,48,104,.12);
+}
+.input:disabled {
+  background: var(--neutral-50, #f7f8f9);
+  color: var(--neutral-400, #8c95a6);
+  cursor: not-allowed;
+  border-color: var(--neutral-150, #eaecf0);
+}
+
+select.input {
+  cursor: pointer;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23667085' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+
+textarea.input {
+  height: auto;
+  padding: 8px 12px;
+  resize: vertical;
+  min-height: 72px;
+  line-height: 1.5;
+}
+
+.input-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Input sizes */
+.input-sm { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 7px; }
+.input-lg { height: 42px; padding: 0 14px; font-size: 14px; border-radius: 9px; }
+
+/* Input with icon */
+.input-wrap { position: relative; display: flex; align-items: center; }
+.input-wrap .input { padding-left: 38px; }
+.input-wrap .input-icon {
+  position: absolute;
+  left: 11px;
+  display: flex;
+  align-items: center;
+  color: var(--neutral-400, #8c95a6);
+  pointer-events: none;
+  transition: color var(--t-fast, 150ms);
+}
+.input-wrap:focus-within .input-icon { color: var(--navy, #1a3068); }
+
+/* ── Error state ───────────────────────────────────────────── */
+.input-error {
+  border-color: var(--coral, #f06a6a) !important;
+  background: #fff !important;
+}
+.input-error:focus {
+  box-shadow: 0 1px 2px 0 rgba(16,24,40,.05), 0 0 0 3px rgba(240,106,106,.18) !important;
+}
+
+.field-error {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--coral, #f06a6a);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── Form grid helper ──────────────────────────────────────── */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 520px) { .form-row { grid-template-columns: 1fr; } }

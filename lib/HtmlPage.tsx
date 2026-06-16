@@ -1,87 +1,65 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
 
 type Section = {
+  /** raw HTML to mount before scripts run */
   html?: string;
-  script: string;
-};
-
-type DataUrl = {
-  url: string;
-  pick?: string;
+  /** raw inline JS to evaluate, in document order */
+  script?: string;
+  /** external script URL to load, in document order */
+  src?: string;
 };
 
 type Props = {
+  /** inline CSS (concatenated <style> blocks) */
   css: string;
-  sections: Section[];
+  /** external stylesheet hrefs to inject as <link> */
+  stylesheets?: string[];
   /**
-   * Globais carregados a partir de URLs JSON (relativos à raiz do site).
-   * Ex.: { __USERS: { url: "/data/auth-users.json", pick: "usuarios" } }
-   * São anexados a `window[key]` antes dos scripts rodarem.
+   * Ordered page sections. All `html` chunks are mounted first (so the DOM is
+   * complete), then scripts run in their original order: external `src` modules
+   * are loaded sequentially (awaiting onload) and inline `script` blocks are
+   * evaluated, mirroring how a browser executes the standalone HTML file.
    */
-  dataUrls?: Record<string, DataUrl>;
-  /** Constantes estáticas anexadas em `window` após os globais carregados. */
-  staticGlobals?: Record<string, unknown>;
+  sections: Section[];
 };
 
-function pickPath(obj: any, p?: string) {
-  if (!p) return obj;
-  return p.split(".").reduce((acc, k) => (acc == null ? acc : acc[k]), obj);
+function loadExternalScript(src: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const el = document.createElement("script");
+    el.src = src;
+    el.async = false; // preserve execution order
+    el.onload = () => resolve();
+    el.onerror = () => reject(new Error(`Falha ao carregar script: ${src}`));
+    document.body.appendChild(el);
+  });
 }
 
 /**
- * Monta uma página HTML legada (CSS + body + scripts) dentro de um componente
- * Next.js. O script combinado é executado uma única vez após o DOM ser anexado;
- * navegação interna é reescrita via __nextNav/__nextReplace para usar o router
- * em vez de window.location.
+ * Mounts a partner HTML+CSS+JS page inside a Next.js client component.
+ *
+ * The partner build is imperative DOM code split across external modules, so we
+ * preserve the body markup verbatim, inject the stylesheets, then execute the
+ * scripts in order. Cross-page navigation in the partner code uses
+ * `location.href = 'x.html'`, which the next.config redirects map onto Next
+ * routes — every page transition is a full document load, so the scripts only
+ * ever run once per mount and there is no global-redeclaration hazard.
  */
-export default function HtmlPage({ css, sections, dataUrls, staticGlobals }: Props) {
+export default function HtmlPage({ css, stylesheets, sections }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const ranRef = useRef(false);
-  const router = useRouter();
 
   useEffect(() => {
+    // Guard against StrictMode's double-invocation in development.
     if (ranRef.current) return;
     ranRef.current = true;
 
     const run = async () => {
-      const fetched: Record<string, unknown> = {};
-      if (dataUrls) {
-        const entries = Object.entries(dataUrls);
-        const results = await Promise.all(
-          entries.map(async ([_, d]) => {
-            try {
-              const r = await fetch(d.url);
-              if (!r.ok) return null;
-              const j = await r.json();
-              return pickPath(j, d.pick);
-            } catch {
-              return null;
-            }
-          })
-        );
-        entries.forEach(([k], i) => {
-          fetched[k] = results[i];
-        });
-      }
-
       const root = rootRef.current;
       if (!root) return;
 
-      const allGlobals = { ...fetched, ...(staticGlobals || {}) };
-      for (const [k, v] of Object.entries(allGlobals)) {
-        (window as any)[k] = v;
-      }
-
-      (window as any).__nextNav = (p: string) => router.push(p);
-      (window as any).__nextReplace = (p: string) => router.replace(p);
-      (window as any).__API_BASE =
-        (process.env.NEXT_PUBLIC_API_BASE_URL as string) || "";
-
-      // Monta primeiro todo o HTML para garantir que todo o DOM exista
-      // antes dos scripts rodarem.
+      // Mount every HTML chunk first so all DOM nodes exist before scripts run.
       for (const section of sections) {
         if (section.html) {
           const wrap = document.createElement("div");
@@ -91,15 +69,15 @@ export default function HtmlPage({ css, sections, dataUrls, staticGlobals }: Pro
         }
       }
 
-      const combined = sections
-        .map((s) => s.script)
-        .filter((s) => s.trim())
-        .join("\n");
-      if (combined.trim()) {
-        const el = document.createElement("script");
-        el.textContent = combined;
-        document.head.appendChild(el);
-        document.head.removeChild(el);
+      // Run scripts in original order: external modules awaited, inline evaluated.
+      for (const section of sections) {
+        if (section.src) {
+          await loadExternalScript(section.src);
+        } else if (section.script && section.script.trim()) {
+          const el = document.createElement("script");
+          el.textContent = section.script;
+          document.body.appendChild(el);
+        }
       }
     };
 
@@ -109,7 +87,10 @@ export default function HtmlPage({ css, sections, dataUrls, staticGlobals }: Pro
 
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: css }} />
+      {stylesheets?.map((href) => (
+        <link key={href} rel="stylesheet" href={href} />
+      ))}
+      {css ? <style dangerouslySetInnerHTML={{ __html: css }} /> : null}
       <div ref={rootRef} />
     </>
   );

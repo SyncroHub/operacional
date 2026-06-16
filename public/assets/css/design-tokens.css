@@ -1,0 +1,88 @@
+/* ── Design Tokens — CNS App v2 ─────────────────────────────
+   Design System: Stripe precision + Asana warmth
+   ─────────────────────────────────────────────────────────── */
+:root {
+  /* ── Brand ──────────────────────────────────────────────── */
+  --navy:        #1a3068;
+  --navy-dark:   #0f244f;
+  --navy-light:  #e0eaff;
+  --navy-muted:  #3d65f8;
+  --green:       #2dbf7e;
+  --green-dk:    #22a568;
+  --green-light: #edfdf4;
+  --indigo:      #635bff;
+  --coral:       #f06a6a;
+  --amber:       #f59e0b;
+  --sky:         #0ea5e9;
+  --purple:      #7c3aed;
+  --red:         #f06a6a;
+
+  /* ── Semântico ───────────────────────────────────────────── */
+  --success:     #2dbf7e;
+  --success-bg:  #edfdf4;
+  --warning:     #f59e0b;
+  --warning-bg:  #fffbeb;
+  --error:       #f06a6a;
+  --error-bg:    #fff5f2;
+  --info:        #0ea5e9;
+  --info-bg:     #f0f9ff;
+
+  /* ── Neutros (escala Stripe) ─────────────────────────────── */
+  --neutral-0:   #ffffff;
+  --neutral-50:  #f7f8f9;
+  --neutral-100: #f0f2f5;
+  --neutral-150: #eaecf0;
+  --neutral-200: #d9dde6;
+  --neutral-300: #b8bfcc;
+  --neutral-400: #8c95a6;
+  --neutral-500: #667085;
+  --neutral-600: #475467;
+  --neutral-700: #344054;
+  --neutral-800: #1d2939;
+  --neutral-900: #101828;
+
+  /* ── Aliases usados nos componentes ─────────────────────── */
+  --bg:       #f7f8f9;   /* era #f0f4f8 — agora mais limpo */
+  --white:    #ffffff;
+  --border:   #eaecf0;   /* era #dee2e6 — mais suave */
+  --text:     #101828;   /* era #1a3068 — preto neutro */
+  --sub:      #667085;   /* era #6c757d */
+  --surface2: #f0f2f5;   /* era #f8f9fa */
+
+  /* ── Superfícies ─────────────────────────────────────────── */
+  --surface-page:   #f7f8f9;
+  --surface-base:   #ffffff;
+  --surface-raised: #ffffff;
+
+  /* ── Tipografia ──────────────────────────────────────────── */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* ── Layout ──────────────────────────────────────────────── */
+  --sidebar-w: 260px;
+  --header-h:  64px;
+
+  /* ── Border Radius ───────────────────────────────────────── */
+  --radius-xs:   2px;
+  --radius-sm:   4px;
+  --radius:      8px;    /* era 12px — inputs e cards menores */
+  --radius-md:   8px;
+  --radius-lg:   12px;
+  --radius-xl:   16px;
+  --radius-full: 9999px;
+
+  /* ── Sombras (Stripe multicamadas) ──────────────────────── */
+  --shadow-xs: 0 1px 2px 0 rgba(16,24,40,.05);
+  --shadow-sm: 0 1px 3px 0 rgba(16,24,40,.10), 0 1px 2px -1px rgba(16,24,40,.10);
+  --shadow:    0 4px 6px -1px rgba(16,24,40,.08), 0 2px 4px -2px rgba(16,24,40,.06);
+  --shadow-md: 0 4px 8px -2px rgba(16,24,40,.10), 0 2px 4px -2px rgba(16,24,40,.06);
+  --shadow-lg: 0 12px 16px -4px rgba(16,24,40,.08), 0 4px 6px -2px rgba(16,24,40,.03);
+  --shadow-xl: 0 20px 24px -4px rgba(16,24,40,.08), 0 8px 8px -4px rgba(16,24,40,.03);
+  --shadow-2xl:0 24px 48px -12px rgba(16,24,40,.18);
+
+  /* ── Transições ──────────────────────────────────────────── */
+  --t-fast:   150ms cubic-bezier(.4,0,.2,1);
+  --t:        200ms cubic-bezier(.4,0,.2,1);
+  --t-slow:   300ms cubic-bezier(.4,0,.2,1);
+  --t-spring: 300ms cubic-bezier(.34,1.56,.64,1);
+}

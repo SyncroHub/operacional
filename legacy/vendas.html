@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PDV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="assets/css/design-tokens.css"/>
+  <link rel="stylesheet" href="assets/css/base.css"/>
+  <link rel="stylesheet" href="assets/css/components/sidebar.css"/>
+  <link rel="stylesheet" href="assets/css/components/layout.css"/>
+  <link rel="stylesheet" href="assets/css/components/cards.css"/>
+  <link rel="stylesheet" href="assets/css/components/badges.css"/>
+  <link rel="stylesheet" href="assets/css/components/tables.css"/>
+  <link rel="stylesheet" href="assets/css/components/buttons.css"/>
+  <link rel="stylesheet" href="assets/css/components/forms.css"/>
+  <link rel="stylesheet" href="assets/css/components/modals.css"/>
+  <link rel="stylesheet" href="assets/css/components/alerts.css"/>
+  <link rel="stylesheet" href="assets/css/components/progress.css"/>
+  <link rel="stylesheet" href="assets/css/components/notifications.css"/>
+  <link rel="stylesheet" href="assets/css/components/pagination.css"/>
+  <link rel="stylesheet" href="assets/css/pages/vendas.css"/>
+</head>
+<body>
+<div class="app">
+
+<!-- ══ SIDEBAR ══ -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">CN</div>
+    <div class="brand-text">
+      <span class="brand-name">CNS Online</span>
+      <span class="brand-sub">PDV</span>
+    </div>
+  </div>
+
+  <ul class="sidebar-nav" role="list" id="sidebarNav">
+
+    <!-- ── Visão Geral ── -->
+    <li class="nav-section">Visão Geral</li>
+    <li>
+      <button class="nav-item active" data-page="resumo" onclick="goto('resumo')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </button>
+    </li>
+    <li id="nav-li-faturamento">
+      <button class="nav-item" data-page="faturamento" onclick="goto('faturamento')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Faturamento
+      </button>
+    </li>
+    <li id="nav-li-financeiro" style="display:none">
+      <button class="nav-item" data-page="financeiro" onclick="goto('financeiro')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        Financeiro
+      </button>
+    </li>
+    <li>
+      <button class="nav-item" data-page="analise" onclick="goto('analise')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+        Dados Gerais
+      </button>
+    </li>
+
+    <!-- ── Gestão ── -->
+    <li class="nav-section">Gestão</li>
+    <li>
+      <button class="nav-item" data-page="relatorios" onclick="goto('relatorios')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Gestão de Comissão
+      </button>
+    </li>
+    <li>
+      <button class="nav-item" data-page="relat" onclick="goto('relat')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        Relatórios
+      </button>
+    </li>
+
+    <!-- ── Comunicação ── -->
+    <li class="nav-section">Comunicação</li>
+    <li>
+      <button class="nav-item" data-page="comunicados" onclick="goto('comunicados')" id="navNotif" style="position:relative">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Comunicados
+        <span id="navNotifDot" style="display:none;margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--red);flex-shrink:0"></span>
+      </button>
+    </li>
+
+    <!-- ── Ferramentas ── -->
+    <li class="nav-section">Ferramentas</li>
+    <li>
+      <button class="nav-item" data-page="cotas" onclick="goto('cotas')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Consulta de Cotas
+      </button>
+    </li>
+
+  </ul>
+
+  <div class="sidebar-bottom">
+    <button class="nav-item" data-page="config" onclick="goto('config')" style="width:100%;border-radius:8px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Informações Gerais
+    </button>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar" id="sidebarUserAvatar">—</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebarUserName">—</div>
+        <div class="user-role" id="sidebarUserRole">PDV</div>
+      </div>
+      <button class="logout-btn" onclick="sair()" aria-label="Sair">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+  <header class="header">
+    <button class="btn-hamburger" id="btnHamburger" aria-label="Menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <span class="header-logo">Syncro<em>hub</em></span>
+    <span class="header-page" id="headerPage">Dashboard</span>
+    <span class="header-badge" id="headerBadge">—</span>
+    <button class="notif-btn" id="notifBtn" onclick="openNotifDrawer()" aria-label="Notificações">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="notif-badge" id="notifBadge" style="display:none">0</span>
+    </button>
+  </header>
+
+  <div class="content">
+
+    <!-- ══ PÁGINA: RESUMO ══ -->
+    <div class="page active" id="page-resumo">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard</div>
+          <div class="page-sub" id="r-periodo" style="display:none">—</div>
+          <div style="font-size:13px;color:var(--sub);margin-top:2px;font-style:italic">
+            "A meta não é o teto — é o piso. Cada atendimento é uma chance de ir além."
+          </div>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="g4" style="margin-bottom:1.25rem">
+        <div class="card card-body metric-card">
+          <div class="metric-icon navy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a3068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          <div class="metric-body">
+            <p class="metric-label">Meta do Mês</p>
+            <div style="display:flex;flex-direction:column;gap:2px;margin-top:4px">
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">Meta</span>
+                <span id="r-meta" style="font-weight:600;color:var(--text)">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">Ano anterior</span>
+                <span id="r-meta-sub" style="font-weight:600;color:var(--text)">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card card-body metric-card">
+          <div class="metric-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2dbf7e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+          <div class="metric-body">
+            <p class="metric-label">Realizado</p>
+            <div style="display:flex;flex-direction:column;gap:2px;margin-top:4px">
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">Bruto</span>
+                <span id="r-bruto" style="font-weight:600;color:var(--text)">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">Devolução</span>
+                <span id="r-devolucao" style="font-weight:600;color:var(--red)">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">Saldo</span>
+                <span id="r-saldo" style="font-weight:700;color:var(--navy)">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card card-body metric-card">
+          <div class="metric-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2dbf7e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10L8 5L13 10L8 15Z"/><circle cx="8" cy="7.5" r=".9" fill="#2dbf7e" stroke="none"/><line x1="13" y1="12" x2="15" y2="14" stroke-dasharray="2 1.5"/><path d="M14.5 15H22l-1.5 6H16Z"/><path d="M14.5 15L13 12H11"/><circle cx="17" cy="22" r="1"/><circle cx="21.5" cy="22" r="1"/></svg></div>
+          <div class="metric-body">
+            <p class="metric-label">Tipos de Venda</p>
+            <div style="display:flex;flex-direction:column;gap:2px;margin-top:4px">
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">Venda Loja</span>
+                <span id="r-tipos-loja" style="font-weight:600;color:var(--text)">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">Venda OMNI</span>
+                <span id="r-tipos-omni" style="font-weight:600;color:var(--text)">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">Venda Lalamove</span>
+                <span id="r-tipos-lalamove" style="font-weight:600;color:var(--navy)">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card card-body metric-card">
+          <div class="metric-icon amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          <div class="metric-body">
+            <p class="metric-label">Indicadores Gerais</p>
+            <div style="display:flex;flex-direction:column;gap:2px;margin-top:4px">
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">TM Vendas</span>
+                <span id="r-ind-tm-vendas" style="font-weight:600;color:var(--text)">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">TM Cliente</span>
+                <span id="r-ind-tm-cliente" style="font-weight:600;color:var(--text)">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">Qtd. Vendas</span>
+                <span id="r-ind-qtd-vendas" style="font-weight:600;color:var(--text)">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">Qtd. Clientes</span>
+                <span id="r-ind-qtd-clientes" style="font-weight:700;color:var(--navy)">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard: Pagamentos | Mix | Comparativo -->
+      <div class="g3" style="margin-bottom:1.25rem">
+
+        <div class="card card-body">
+          <div class="section-head" style="margin-bottom:.75rem">
+            <p class="section-title">Ranking Vendedor</p>
+          </div>
+          <div id="dash-pgto-wrap"></div>
+        </div>
+
+        <div class="card card-body">
+          <div class="section-head" style="margin-bottom:.75rem">
+            <p class="section-title">Desempenho por Produto</p>
+          </div>
+          <div id="dash-mix-wrap">
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <!-- Pares -->
+              <div style="padding:8px 10px;background:var(--surface2);border-radius:8px">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <span style="width:8px;height:8px;border-radius:2px;background:#1a3068;flex-shrink:0"></span>
+                    <span style="font-size:12px;font-weight:600;color:var(--navy)">Pares</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:11px;color:var(--sub)">138 un.</span>
+                    <span style="font-size:12px;font-weight:700;color:var(--navy)">R$ 54.820</span>
+                  </div>
+                </div>
+                <div style="height:5px;border-radius:99px;background:var(--border)"><div style="height:100%;width:100%;border-radius:99px;background:#1a3068"></div></div>
+              </div>
+              <!-- Meias -->
+              <div style="padding:8px 10px;background:var(--surface2);border-radius:8px">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <span style="width:8px;height:8px;border-radius:2px;background:#2dbf7e;flex-shrink:0"></span>
+                    <span style="font-size:12px;font-weight:600;color:var(--navy)">Meias</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:11px;color:var(--sub)">97 un.</span>
+                    <span style="font-size:12px;font-weight:700;color:var(--navy)">R$ 8.730</span>
+                  </div>
+                </div>
+                <div style="height:5px;border-radius:99px;background:var(--border)"><div style="height:100%;width:70%;border-radius:99px;background:#2dbf7e"></div></div>
+              </div>
+              <!-- Cintos -->
+              <div style="padding:8px 10px;background:var(--surface2);border-radius:8px">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <span style="width:8px;height:8px;border-radius:2px;background:#f59e0b;flex-shrink:0"></span>
+                    <span style="font-size:12px;font-weight:600;color:var(--navy)">Cintos</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:11px;color:var(--sub)">63 un.</span>
+                    <span style="font-size:12px;font-weight:700;color:var(--navy)">R$ 12.450</span>
+                  </div>
+                </div>
+                <div style="height:5px;border-radius:99px;background:var(--border)"><div style="height:100%;width:46%;border-radius:99px;background:#f59e0b"></div></div>
+              </div>
+              <!-- Bonton -->
+              <div style="padding:8px 10px;background:var(--surface2);border-radius:8px">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <span style="width:8px;height:8px;border-radius:2px;background:#7c3aed;flex-shrink:0"></span>
+                    <span style="font-size:12px;font-weight:600;color:var(--navy)">Bonton</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:11px;color:var(--sub)">41 un.</span>
+                    <span style="font-size:12px;font-weight:700;color:var(--navy)">R$ 7.380</span>
+                  </div>
+                </div>
+                <div style="height:5px;border-radius:99px;background:var(--border)"><div style="height:100%;width:30%;border-radius:99px;background:#7c3aed"></div></div>
+              </div>
+              <!-- Carteira -->
+              <div style="padding:8px 10px;background:var(--surface2);border-radius:8px">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <span style="width:8px;height:8px;border-radius:2px;background:#dc3545;flex-shrink:0"></span>
+                    <span style="font-size:12px;font-weight:600;color:var(--navy)">Carteira</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:11px;color:var(--sub)">29 un.</span>
+                    <span style="font-size:12px;font-weight:700;color:var(--navy)">R$ 9.860</span>
+                  </div>
+                </div>
+                <div style="height:5px;border-radius:99px;background:var(--border)"><div style="height:100%;width:21%;border-radius:99px;background:#dc3545"></div></div>
+              </div>
+              <!-- Pastas -->
+              <div style="padding:8px 10px;background:var(--surface2);border-radius:8px">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <span style="width:8px;height:8px;border-radius:2px;background:#0ea5e9;flex-shrink:0"></span>
+                    <span style="font-size:12px;font-weight:600;color:var(--navy)">Pastas</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:11px;color:var(--sub)">17 un.</span>
+                    <span style="font-size:12px;font-weight:700;color:var(--navy)">R$ 11.220</span>
+                  </div>
+                </div>
+                <div style="height:5px;border-radius:99px;background:var(--border)"><div style="height:100%;width:12%;border-radius:99px;background:#0ea5e9"></div></div>
+              </div>
+              <!-- Outros -->
+              <div style="padding:8px 10px;background:var(--surface2);border-radius:8px">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <span style="width:8px;height:8px;border-radius:2px;background:#6c757d;flex-shrink:0"></span>
+                    <span style="font-size:12px;font-weight:600;color:var(--navy)">Outros</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:11px;color:var(--sub)">11 un.</span>
+                    <span style="font-size:12px;font-weight:700;color:var(--navy)">R$ 3.140</span>
+                  </div>
+                </div>
+                <div style="height:5px;border-radius:99px;background:var(--border)"><div style="height:100%;width:8%;border-radius:99px;background:#6c757d"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-body">
+          <div class="section-head" style="margin-bottom:.5rem">
+            <p class="section-title">Resumo Diário</p>
+          </div>
+          <!-- Data por extenso -->
+          <div style="margin-bottom:.75rem;padding:8px 10px;background:var(--surface2);border-radius:8px;display:flex;align-items:baseline;gap:6px">
+            <span id="dash-ating-dia" style="font-size:13px;font-weight:700;color:var(--navy);text-transform:capitalize">—</span>
+            <span id="dash-ating-data" style="font-size:11px;color:var(--sub)">—</span>
+          </div>
+          <!-- Divisor -->
+          <div style="border-top:2px solid var(--border);margin-bottom:.75rem"></div>
+          <!-- Grupo 1 -->
+          <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:.75rem">
+            <div style="display:flex;justify-content:space-between;font-size:11px">
+              <span style="color:var(--sub)">Soma Atendimentos</span>
+              <span id="rd-soma-atend" style="font-weight:600;color:var(--text)">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px">
+              <span style="color:var(--sub)">Soma Itens</span>
+              <span id="rd-soma-itens" style="font-weight:600;color:var(--text)">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px">
+              <span style="color:var(--sub)">Meta Mês</span>
+              <span id="rd-meta-mes" style="font-weight:600;color:var(--text)">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px">
+              <span style="color:var(--sub)">Venda Passado</span>
+              <span id="rd-venda-passado" style="font-weight:600;color:var(--text)">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px">
+              <span style="color:var(--sub)">Total Até Dia Anterior</span>
+              <span id="rd-total-dia-ant" style="font-weight:600;color:var(--text)">—</span>
+            </div>
+          </div>
+          <!-- Divisor grupo 2 -->
+          <div style="border-top:1px solid var(--border);margin-bottom:.75rem"></div>
+          <!-- Grupo 2 -->
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <div style="display:flex;justify-content:space-between;font-size:11px">
+              <span style="color:var(--sub)">Venda Loja</span>
+              <span id="rd-venda-loja" style="font-weight:600;color:var(--text)">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px">
+              <span style="color:var(--sub)">E-commerce</span>
+              <span id="rd-ecommerce" style="font-weight:600;color:var(--text)">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px">
+              <span style="color:var(--sub)">Crescimento</span>
+              <span id="rd-crescimento" style="font-weight:600;color:var(--text)">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px">
+              <span style="color:var(--sub)">% Meta Total</span>
+              <span id="rd-pct-meta" style="font-weight:600;color:var(--text)">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px">
+              <span style="color:var(--sub)">% Dezena</span>
+              <span id="rd-pct-dezena" style="font-weight:600;color:var(--text)">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px">
+              <span style="color:var(--sub)">PA Mês</span>
+              <span id="rd-pa-mes" style="font-weight:600;color:var(--text)">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px">
+              <span style="color:var(--sub)">TKT Médio Mês</span>
+              <span id="rd-tkt-medio" style="font-weight:600;color:var(--text)">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px">
+              <span style="color:var(--sub)">Atendimentos</span>
+              <span id="rd-atendimentos" style="font-weight:600;color:var(--text)">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px">
+              <span style="color:var(--sub)">Convertidos (%)</span>
+              <span id="rd-convertidos" style="font-weight:700;color:var(--navy)">—</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+
+
+      <!-- Vendedores -->
+      <div class="card" style="margin-bottom:1.25rem">
+        <div class="card-body">
+          <div class="section-head">
+            <p class="section-title">Vendedores</p>
+            <span class="badge badge-gray" id="r-vend-count">0 vendedores</span>
+          </div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Vendedor</th>
+                  <th>Meta</th>
+                  <th>Realizado</th>
+                  <th>Ating. %</th>
+                  <th>Atend.</th>
+                  <th>PA</th>
+                  <th>TM</th>
+                  <th>Pares</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="r-vend-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PÁGINA: ANÁLISE & INTELIGÊNCIA ══ -->
+    <div class="page" id="page-analise">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dados Gerais</div>
+          <div class="page-sub">Previsibilidade e metas por dezena</div>
+        </div>
+      </div>
+
+      <!-- Sub-tabs -->
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.25rem" id="analiseTabs">
+        <button class="btn btn-sm btn-primary" onclick="analiseTab('previsibilidade',this)">Previsibilidade</button>
+        <button class="btn btn-sm btn-ghost"   onclick="analiseTab('dezenas',this)">Dezenas</button>
+      </div>
+
+
+      <!-- Painel: Previsibilidade -->
+      <div id="analise-panel-previsibilidade" style="display:none">
+
+        <!-- KPI Cards principais -->
+        <div class="g4" style="margin-bottom:1rem">
+          <div class="card card-body metric-card">
+            <div class="metric-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2dbf7e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
+            <div class="metric-body">
+              <p class="metric-label">Projeção de Fechamento</p>
+              <p class="metric-value" id="p-proj">—</p>
+              <div class="prog-wrap">
+                <div class="prog-row"><span id="p-proj-pct">—</span><span id="p-proj-real" style="font-size:10px;color:var(--sub)"></span></div>
+                <div class="prog-track"><div class="prog-fill" id="p-proj-fill" style="width:0%"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card card-body metric-card">
+            <div class="metric-icon navy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a3068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+            <div class="metric-body">
+              <p class="metric-label">Necessário / Dia</p>
+              <p class="metric-value" id="p-dia">—</p>
+              <p class="metric-sub" id="p-dia-sub"></p>
+            </div>
+          </div>
+          <div class="card card-body metric-card">
+            <div class="metric-icon amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <div class="metric-body">
+              <p class="metric-label">Atendimentos Realizados</p>
+              <p class="metric-value" id="p-atend">—</p>
+              <p class="metric-sub" id="p-atend-sub"></p>
+            </div>
+          </div>
+          <div class="card card-body metric-card">
+            <div class="metric-icon red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+            <div class="metric-body">
+              <p class="metric-label">Gap para a Meta</p>
+              <p class="metric-value" id="p-gap">—</p>
+              <p class="metric-sub" id="p-gap-sub"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Faixa operacional: atendimentos -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.25rem">
+          <div class="card card-body" style="padding:.75rem 1rem">
+            <p style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--sub);margin-bottom:3px">Dias Trabalhados</p>
+            <p style="font-size:20px;font-weight:700;color:var(--text)" id="p-dias-trab">—</p>
+            <p class="metric-sub" id="p-dias-rest-sub"></p>
+          </div>
+          <div class="card card-body" style="padding:.75rem 1rem">
+            <p style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--sub);margin-bottom:3px">Total Atend. Esperados / Mês</p>
+            <p style="font-size:20px;font-weight:700;color:var(--text)" id="p-atend-mes">—</p>
+            <p class="metric-sub" id="p-atend-mes-sub"></p>
+          </div>
+          <div class="card card-body" style="padding:.75rem 1rem">
+            <p style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--sub);margin-bottom:3px">Total Atend. Faltam</p>
+            <p style="font-size:20px;font-weight:700;color:var(--text)" id="p-atend-faltam">—</p>
+          </div>
+          <div class="card card-body" style="padding:.75rem 1rem">
+            <p style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--sub);margin-bottom:3px">Atend. Necessários / Dia</p>
+            <p style="font-size:20px;font-weight:700;color:var(--text)" id="p-atend-dia">—</p>
+            <p class="metric-sub" id="p-atend-dia-sub"></p>
+          </div>
+        </div>
+
+        <div class="g2" style="margin-bottom:1.25rem">
+          <div class="card card-body">
+            <div class="section-head"><p class="section-title">Indicadores vs Meta</p></div>
+            <div id="p-indicadores"></div>
+          </div>
+          <div class="card card-body">
+            <div class="section-head"><p class="section-title">Metas por Dezena</p></div>
+            <div id="p-dezenas-wrap"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Painel: Dezenas -->
+      <div id="analise-panel-dezenas" style="display:none">
+        <div class="card">
+          <div class="card-body">
+            <div class="section-head" style="flex-wrap:wrap;gap:.5rem">
+              <p class="section-title">Dezenas por Vendedor</p>
+              <div style="position:relative">
+                <button class="btn btn-ghost btn-sm" onclick="toggleDzColPanel(event)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                  Colunas
+                </button>
+                <div id="dz-col-panel" onclick="event.stopPropagation()" style="display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:300;background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:.875rem;min-width:210px;max-height:60vh;overflow-y:auto">
+                  <p style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--sub);margin-bottom:.5rem">Colunas visíveis</p>
+                  <div id="dz-col-checks"></div>
+                </div>
+              </div>
+            </div>
+            <div id="dz-vend-chips" style="display:flex;gap:.375rem;flex-wrap:wrap;margin-bottom:.875rem"></div>
+            <div class="table-wrap">
+              <table class="tbl" id="p-dz-table-el">
+                <thead id="p-dz-thead"></thead>
+                <tbody id="p-dz-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PÁGINA: VENDEDOR ══ -->
+    <div class="page" id="page-vendedor">
+      <div class="page-header" style="align-items:center">
+        <div>
+          <div class="page-title" id="v-nome">—</div>
+          <div class="page-sub" id="v-meta-sub">—</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="goto('resumo')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          Voltar
+        </button>
+      </div>
+
+      <!-- KPIs vendedor -->
+      <div class="g4" style="margin-bottom:1.25rem">
+        <div class="card card-body">
+          <div class="section-head" style="margin-bottom:.75rem"><p class="section-title">Realizado</p></div>
+          <div style="display:flex;align-items:flex-start;gap:1rem">
+            <div class="metric-icon navy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a3068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:2px">
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">Bruto</span>
+                <span id="v-bruto" style="font-weight:600;color:var(--text)">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">Devolução</span>
+                <span id="v-devolucao" style="font-weight:600;color:var(--red)">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">Saldo</span>
+                <span id="v-saldo" style="font-weight:700;color:var(--navy)">—</span>
+              </div>
+              <div class="prog-wrap" style="margin-top:6px">
+                <div class="prog-row"><span id="v-prog-pct">0%</span><span id="v-prog-label"></span></div>
+                <div class="prog-track"><div class="prog-fill" id="v-prog-fill" style="width:0%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card card-body">
+          <div class="section-head" style="margin-bottom:.75rem"><p class="section-title">Tipos de Venda</p></div>
+          <div style="display:flex;align-items:flex-start;gap:1rem">
+            <div class="metric-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2dbf7e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">Venda Loja</span>
+                <span id="v-venda-loja" style="font-weight:600;color:var(--text)">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">Venda OMNI</span>
+                <span id="v-venda-omni" style="font-weight:600;color:var(--text)">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">Venda Lalamove</span>
+                <span id="v-venda-lalamove" style="font-weight:600;color:var(--navy)">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card card-body">
+          <div class="section-head" style="margin-bottom:.75rem"><p class="section-title">Indicadores</p></div>
+          <div style="display:flex;align-items:flex-start;gap:1rem">
+            <div class="metric-icon amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">Atendimentos</span>
+                <span id="v-atend" style="font-weight:600;color:var(--text)">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">PA</span>
+                <span id="v-pa" style="font-weight:600;color:var(--text)">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">TM</span>
+                <span id="v-tm" style="font-weight:600;color:var(--text)">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px">
+                <span style="color:var(--sub)">Peças Totais</span>
+                <span id="v-pecas" style="font-weight:700;color:var(--navy)">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card card-body">
+          <div class="section-head"><p class="section-title">Dezenas — Progresso</p></div>
+          <div id="v-dezenas-prog"></div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab active" onclick="vtab('lancamento',this)">Vendas Realizadas</button>
+        <button class="tab" onclick="vtab('produtos',this)">Produtos Vendidos</button>
+      </div>
+
+      <!-- Tab: Lançamento -->
+      <div id="tab-lancamento">
+        <div class="card card-body" style="margin-bottom:1.25rem">
+          <div class="section-head" style="flex-wrap:wrap;gap:.5rem">
+            <p class="section-title">Transações do Período</p>
+            <div style="display:flex;align-items:center;gap:.5rem;margin-left:auto">
+              <span id="v-fisfl-count" style="font-size:12px;color:var(--sub)"></span>
+              <select id="v-fisfl-pgsize" onchange="fisflGoPage(1)" class="input input-sm" style="width:auto">
+                <option value="10" selected>10 / pág.</option>
+                <option value="25">25 / pág.</option>
+                <option value="50">50 / pág.</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr>
+                <th>Data</th>
+                <th>Cód. Cliente</th>
+                <th>Nome Cliente</th>
+                <th class="num">Nr. NF</th>
+                <th class="num">Qtd.</th>
+                <th class="num">Vl. Total</th>
+              </tr></thead>
+              <tbody id="v-fisfl-table"></tbody>
+            </table>
+          </div>
+          <div id="v-fisfl-pagination" style="display:flex;align-items:center;justify-content:space-between;margin-top:.875rem;flex-wrap:wrap;gap:.5rem">
+            <span id="v-fisfl-pginfo" style="font-size:12px;color:var(--sub)"></span>
+            <div id="v-fisfl-pgbtns" style="display:flex;gap:.25rem;flex-wrap:wrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Produtos Vendidos -->
+      <div id="tab-produtos" style="display:none">
+        <div class="card card-body">
+          <div class="section-head" style="flex-wrap:wrap;gap:.5rem">
+            <p class="section-title">Produtos Vendidos no Mês</p>
+            <div style="display:flex;align-items:center;gap:.5rem;margin-left:auto">
+              <span id="v-prd-count" style="font-size:12px;color:var(--sub)"></span>
+              <select id="v-prd-pgsize" onchange="prdGoPage(1)" class="input input-sm" style="width:auto">
+                <option value="10" selected>10 / pág.</option>
+                <option value="25">25 / pág.</option>
+                <option value="50">50 / pág.</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr>
+                <th>Grupo</th>
+                <th>Descrição</th>
+                <th class="num">Qtd.</th>
+                <th class="num">Vl. Unit.</th>
+                <th class="num">Vl. Total</th>
+              </tr></thead>
+              <tbody id="v-prd-table"></tbody>
+            </table>
+          </div>
+          <div id="v-prd-pagination" style="display:flex;align-items:center;justify-content:space-between;margin-top:.875rem;flex-wrap:wrap;gap:.5rem">
+            <span id="v-prd-pginfo" style="font-size:12px;color:var(--sub)"></span>
+            <div id="v-prd-pgbtns" style="display:flex;gap:.25rem;flex-wrap:wrap"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PÁGINA: GESTÃO DE COMISSÃO ══ -->
+    <div class="page" id="page-relatorios">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Gestão de Comissão</div>
+          <div id="rel-periodo" style="display:none"></div>
+          <div class="page-sub" style="max-width:560px;line-height:1.6">Visão completa de quem e o que está performando.</div>
+        </div>
+      </div>
+
+      <!-- Stats rápidos -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(26,48,104,.10)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a3068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="stat-body"><p>Total Realizado</p><p id="rel-stat-total">—</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(45,191,126,.12)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2dbf7e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          </div>
+          <div class="stat-body"><p>Vendedores</p><p id="rel-stat-vend">—</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(245,158,11,.12)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="stat-body"><p>Atendimentos</p><p id="rel-stat-atend">—</p></div>
+        </div>
+      </div>
+
+      <!-- ── Módulo: Vendedores ── -->
+      <div class="module-section">
+        <div class="module-header">
+          <span class="module-badge vend">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            Vendedores
+          </span>
+          <h2 class="module-title">Desempenho por Vendedor</h2>
+          <span class="module-count" id="rel-vend-count"></span>
+        </div>
+        <div class="report-grid" id="rel-vend-grid"></div>
+      </div>
+
+      <!-- ── Módulo: Produtos ── -->
+      <div class="module-section">
+        <div class="module-header">
+          <span class="module-badge prod">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            Produtos
+          </span>
+          <h2 class="module-title">Desempenho por Produto</h2>
+          <span class="module-count" id="rel-prod-count"></span>
+        </div>
+        <div class="report-grid" id="rel-prod-grid"></div>
+      </div>
+
+    </div>
+
+    <!-- ══ PÁGINA: CONFIGURAÇÕES ══ -->
+    <div class="page" id="page-config">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Informações Gerais</div>
+          <div class="page-sub">Loja e indicadores</div>
+        </div>
+      </div>
+
+      <!-- Sub-tabs -->
+      <div class="tabs" id="cfgTabs">
+        <button class="tab active" onclick="cfgTab('loja',this)">Dados da Loja</button>
+        <button class="tab" onclick="cfgTab('indicadores',this)">Indicadores de Referência</button>
+      </div>
+
+      <!-- Painel: Loja -->
+      <div id="cfg-panel-loja">
+        <div style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);gap:1rem;align-items:start">
+
+          <!-- Card: Dados da Loja (ERP) -->
+          <div class="card card-body">
+            <div class="section-head" style="margin-bottom:.875rem">
+              <p class="section-title">Dados da Loja</p>
+              <span style="font-size:11px;color:var(--sub);font-style:italic">Cadastro via ERP</span>
+            </div>
+
+            <!-- Identificação -->
+            <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--sub);margin-bottom:.625rem">Identificação</p>
+            <div style="display:grid;grid-template-columns:80px 1fr;gap:.75rem;margin-bottom:.75rem">
+              <div class="field" style="margin:0"><label class="flabel">Código</label><input class="input" id="cfg-cod-emp" type="number" readonly style="opacity:.6;cursor:default;background:#f0f4f8"/></div>
+              <div class="field" style="margin:0"><label class="flabel">Nome da Loja</label><input class="input" id="cfg-nome" readonly style="opacity:.6;cursor:default;background:#f0f4f8"/></div>
+            </div>
+            <div class="field"><label class="flabel">Razão Social</label><input class="input" id="cfg-razao-social" readonly style="opacity:.6;cursor:default;background:#f0f4f8"/></div>
+            <div style="display:grid;grid-template-columns:1fr 140px;gap:.75rem">
+              <div class="field" style="margin:0"><label class="flabel">CNPJ</label><input class="input" id="cfg-cnpj" readonly style="opacity:.6;cursor:default;background:#f0f4f8"/></div>
+              <div class="field" style="margin:0"><label class="flabel">Status</label>
+                <select class="input" id="cfg-status" disabled style="opacity:.6;cursor:default;background:#f0f4f8">
+                  <option value="Ativo">Ativo</option>
+                  <option value="Inativo">Inativo</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Contato -->
+            <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--sub);margin:.875rem 0 .625rem">Contato</p>
+            <div class="g2" style="gap:.75rem">
+              <div class="field" style="margin:0"><label class="flabel">E-mail</label><input class="input" id="cfg-email" readonly style="opacity:.6;cursor:default;background:#f0f4f8"/></div>
+              <div class="field" style="margin:0"><label class="flabel">Telefone</label><input class="input" id="cfg-telefone" readonly style="opacity:.6;cursor:default;background:#f0f4f8"/></div>
+            </div>
+
+            <!-- Endereço -->
+            <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--sub);margin:.875rem 0 .625rem">Endereço</p>
+            <div style="display:grid;grid-template-columns:160px 1fr;gap:.75rem;margin-bottom:.75rem">
+              <div class="field" style="margin:0"><label class="flabel">CEP</label><input class="input" id="cfg-cep" readonly style="opacity:.6;cursor:default;background:#f0f4f8"/></div>
+              <div class="field" style="margin:0"><label class="flabel">Logradouro</label><input class="input" id="cfg-logradouro" readonly style="opacity:.6;cursor:default;background:#f0f4f8"/></div>
+            </div>
+            <div style="display:grid;grid-template-columns:120px 1fr;gap:.75rem;margin-bottom:.75rem">
+              <div class="field" style="margin:0"><label class="flabel">Número</label><input class="input" id="cfg-numero" readonly style="opacity:.6;cursor:default;background:#f0f4f8"/></div>
+              <div class="field" style="margin:0"><label class="flabel">Complemento</label><input class="input" id="cfg-complemento" readonly style="opacity:.6;cursor:default;background:#f0f4f8"/></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 80px;gap:.75rem">
+              <div class="field" style="margin:0"><label class="flabel">Bairro</label><input class="input" id="cfg-bairro" readonly style="opacity:.6;cursor:default;background:#f0f4f8"/></div>
+              <div class="field" style="margin:0"><label class="flabel">Cidade</label><input class="input" id="cfg-cidade" readonly style="opacity:.6;cursor:default;background:#f0f4f8"/></div>
+              <div class="field" style="margin:0"><label class="flabel">UF</label><input class="input" id="cfg-uf" readonly style="opacity:.6;cursor:default;background:#f0f4f8;text-transform:uppercase"/></div>
+            </div>
+          </div>
+
+          <!-- Card: Supervisores Regionais -->
+          <div class="card card-body">
+            <div class="section-head" style="margin-bottom:1rem">
+              <div>
+                <p class="section-title">Supervisores Regionais</p>
+                <p style="font-size:11px;color:var(--sub);margin-top:2px">Responsáveis por esta loja.</p>
+              </div>
+            </div>
+            <div id="cfg-sup-loja-lista"><p style="font-size:13px;color:var(--sub)">Carregando…</p></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Painel: Indicadores -->
+      <div id="cfg-panel-indicadores" style="display:none">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:start">
+
+          <!-- Card: Meta da Loja -->
+          <div class="card card-body">
+            <div class="section-head" style="margin-bottom:.625rem">
+              <p class="section-title">Meta da Loja</p>
+              <span style="font-size:11px;color:var(--sub);font-style:italic">Cadastro via ERP</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem">
+              <div class="field" style="margin:0"><label class="flabel">Meta do Mês (R$)</label><input type="number" step="0.01" class="input input-num" id="cfg-meta" readonly style="opacity:.6;cursor:default;background:#f0f4f8"/></div>
+              <div class="field" style="margin:0"><label class="flabel">Ano Anterior (R$)</label><input type="number" step="0.01" class="input input-num" id="cfg-ano-ant" readonly style="opacity:.6;cursor:default;background:#f0f4f8"/></div>
+              <div class="field" style="margin:0"><label class="flabel">Dias no Período</label><input type="number" class="input input-num" id="cfg-dias" readonly style="opacity:.6;cursor:default;background:#f0f4f8"/></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;align-items:end">
+                <div class="field" style="margin:0"><label class="flabel">Início</label><input type="date" class="input" id="cfg-inicio" readonly style="opacity:.6;cursor:default;background:#f0f4f8"/></div>
+                <div class="field" style="margin:0"><label class="flabel">Fim</label><input type="date" class="input" id="cfg-fim" readonly style="opacity:.6;cursor:default;background:#f0f4f8"/></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card: Meta dos Vendedores -->
+          <div class="card card-body">
+            <div class="section-head" style="margin-bottom:.75rem">
+              <p class="section-title">Meta dos Vendedores</p>
+              <span style="font-size:11px;color:var(--sub);font-style:italic">Cadastro via ERP</span>
+            </div>
+            <div id="cfg-metas-vend-wrap"></div>
+          </div>
+
+        </div>
+
+      </div>
+
+
+    </div>
+
+    <!-- ══ PÁGINA: COMUNICADOS ══ -->
+    <div class="page" id="page-comunicados">
+
+      <!-- Tabs internas -->
+      <div style="display:flex;gap:4px;border-bottom:2px solid var(--border);margin-bottom:1.25rem">
+        <button class="com-tab active" data-tab="alertas" onclick="comTabLoja('alertas',this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Alertas
+        </button>
+        <button class="com-tab" data-tab="notificacoes" onclick="comTabLoja('notificacoes',this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          Notificações
+          <span id="comLojaNtfBadge" style="display:none;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:99px;margin-left:2px"></span>
+        </button>
+      </div>
+
+      <!-- ── Alertas: feed do Motor de Regras ── -->
+      <div id="com-loja-alertas">
+        <div class="stats-row" style="margin-bottom:1rem">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(220,53,69,.1)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="stat-body"><p class="stat-label">Não Lidos</p><p class="stat-value" id="com-alt-nao-lidos">—</p></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(245,158,11,.1)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="stat-body"><p class="stat-label">Hoje</p><p class="stat-value" id="com-alt-hoje">—</p></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(26,48,104,.08)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div class="stat-body"><p class="stat-label">Esta Semana</p><p class="stat-value" id="com-alt-semana">—</p></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(45,191,126,.1)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div class="stat-body"><p class="stat-label">Total</p><p class="stat-value" id="com-alt-total">—</p></div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.875rem;flex-wrap:wrap;gap:.5rem">
+          <div style="display:flex;gap:.375rem;flex-wrap:wrap" id="com-alt-filtros"></div>
+          <button onclick="marcarTodosAltLidos()" style="font-size:11px;color:var(--sub);background:none;border:1.5px solid var(--border);border-radius:20px;padding:4px 10px;cursor:pointer">Marcar todos lidos</button>
+        </div>
+
+        <div id="com-alt-feed" style="display:flex;flex-direction:column;gap:.625rem"></div>
+      </div>
+
+      <!-- ── Notificações: mensagens recebidas ── -->
+      <div id="com-loja-notificacoes" style="display:none">
+        <div class="card card-body">
+          <div class="section-head" style="margin-bottom:1rem">
+            <p class="section-title">Mensagens Recebidas</p>
+            <span style="font-size:12px;color:var(--sub)" id="com-ntf-count"></span>
+          </div>
+          <div id="com-ntf-lista"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PÁGINA: CONSULTA DE COTAS ══ -->
+    <div class="page" id="page-cotas">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Consulta de Cotas</div>
+          <div class="page-sub" id="cotas-periodo">Cota Dinâmica — Junho Comercial 2026</div>
+        </div>
+      </div>
+
+      <!-- Sem dados -->
+      <div id="cotas-sem-dados" style="display:none">
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:2.5rem 1.5rem;text-align:center">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--sub)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:.875rem"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <p style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px">Cota não disponível</p>
+          <p style="font-size:13px;color:var(--sub)">Esta loja não possui dados de cota para o período atual.</p>
+        </div>
+      </div>
+
+      <!-- Cards de resumo -->
+      <div id="cotas-resumo-grid" class="stats-row" style="display:none;grid-template-columns:repeat(2,1fr);margin-bottom:1.25rem">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(26,48,104,.08)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a3068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </div>
+          <div class="stat-body"><p>Cota Final do Período</p><p id="cotas-cota-final">—</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(45,191,126,.1)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2dbf7e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          </div>
+          <div class="stat-body"><p>Crescimento vs LY</p><p id="cotas-crescimento">—</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(245,158,11,.1)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-body"><p>LY Junho 2025</p><p id="cotas-ly">—</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" id="cotas-icon-ating" style="background:rgba(45,191,126,.1)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2dbf7e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="stat-body"><p>Atingimento vs Cota</p><p id="cotas-ating">—</p></div>
+        </div>
+      </div>
+
+      <!-- Barra de progresso -->
+      <div id="cotas-prog-wrap" style="display:none;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1rem 1.25rem;margin-bottom:1.25rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.625rem">
+          <span style="font-size:13px;font-weight:600;color:var(--text)">Progresso da Cota</span>
+          <span id="cotas-prog-label" style="font-size:13px;font-weight:700;color:var(--navy)">—</span>
+        </div>
+        <div style="height:10px;border-radius:99px;background:var(--border);overflow:hidden">
+          <div id="cotas-prog-bar" style="height:100%;border-radius:99px;transition:width .5s;width:0%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:.375rem">
+          <span style="font-size:11px;color:var(--sub)" id="cotas-prog-real">Realizado: —</span>
+          <span style="font-size:11px;color:var(--sub)" id="cotas-prog-meta">Meta: —</span>
+        </div>
+      </div>
+
+      <!-- Painel Acumulado -->
+      <div id="cotas-acum-wrap" style="display:none;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:1.25rem">
+        <div style="padding:.875rem 1.25rem;border-bottom:1px solid var(--border)">
+          <span style="font-size:14px;font-weight:600;color:var(--text)">Painel Acumulado</span>
+          <span style="font-size:12px;color:var(--sub);margin-left:.5rem" id="cotas-acum-periodo"></span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:0">
+          <!-- Coluna esquerda -->
+          <div style="padding:.875rem 1.25rem;border-right:1px solid var(--border)">
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--sub);margin-bottom:.625rem">Realização</div>
+            <div style="display:flex;flex-direction:column;gap:.5rem">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:12px;color:var(--sub)">Cota do Período</span>
+                <span style="font-size:13px;font-weight:600;color:var(--navy)" id="acum-cota-periodo">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:12px;color:var(--sub)">Venda Real</span>
+                <span style="font-size:13px;font-weight:600;color:var(--text)" id="acum-venda-real">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:12px;color:var(--sub)">Venda LY</span>
+                <span style="font-size:12px;color:var(--sub)" id="acum-venda-ly">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-top:.375rem;border-top:1px solid var(--border)">
+                <span style="font-size:12px;color:var(--sub)">Cresc. vs LY</span>
+                <span style="font-size:13px;font-weight:700" id="acum-cresc-ly">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:12px;color:var(--sub)">Ating. vs Cota</span>
+                <span id="acum-ating-cota" style="font-size:13px;font-weight:700">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:12px;color:var(--sub)">Projeção do Mês</span>
+                <span style="font-size:13px;font-weight:600;color:var(--text)" id="acum-projecao">—</span>
+              </div>
+            </div>
+          </div>
+          <!-- Coluna direita -->
+          <div style="padding:.875rem 1.25rem">
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--sub);margin-bottom:.625rem">Esforço / Recuperação</div>
+            <div style="display:flex;flex-direction:column;gap:.5rem">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:12px;color:var(--sub)">Gap de Projeção</span>
+                <span style="font-size:13px;font-weight:700" id="acum-gap">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:12px;color:var(--sub)">Falta p/ Meta</span>
+                <span style="font-size:13px;font-weight:600;color:var(--text)" id="acum-falta">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-top:.375rem;border-top:1px solid var(--border)">
+                <span style="font-size:12px;color:var(--sub)">Ritmo Necessário/Dia</span>
+                <span style="font-size:13px;font-weight:600;color:var(--navy)" id="acum-ritmo">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:12px;color:var(--sub)">Peso Restante Curva</span>
+                <span style="font-size:12px;color:var(--sub)" id="acum-peso">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:12px;color:var(--sub)">Esforço Médio Recup.</span>
+                <span style="font-size:13px;font-weight:600;color:var(--text)" id="acum-esforco">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabela diária -->
+      <div id="cotas-tabela-wrap" style="display:none;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)">
+        <div style="padding:.875rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem">
+          <span style="font-size:14px;font-weight:600;color:var(--text)">Calendário de Cotas por Dia</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span style="font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:rgba(45,191,126,.25);display:inline-block"></span>Bateu</span>
+            <span style="font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:rgba(220,53,69,.18);display:inline-block"></span>Não bateu</span>
+            <span style="font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:rgba(108,117,125,.12);display:inline-block"></span>Sem venda / futuro</span>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:680px">
+            <thead>
+              <tr style="background:var(--bg)">
+                <th style="padding:8px 10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--sub);text-align:left;white-space:nowrap;border-bottom:2px solid var(--border)">Data</th>
+                <th style="padding:8px 10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--sub);text-align:left;white-space:nowrap;border-bottom:2px solid var(--border)">Dia</th>
+                <th style="padding:8px 10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--sub);text-align:left;white-space:nowrap;border-bottom:2px solid var(--border)">Ocorrência</th>
+                <th style="padding:8px 10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--sub);text-align:left;white-space:nowrap;border-bottom:2px solid var(--border)">Chave</th>
+                <th style="padding:8px 10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--sub);text-align:right;white-space:nowrap;border-bottom:2px solid var(--border)">Peso Dia</th>
+                <th style="padding:8px 10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--sub);text-align:right;white-space:nowrap;border-bottom:2px solid var(--border)">Cota Dia</th>
+                <th style="padding:8px 10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--sub);text-align:right;white-space:nowrap;border-bottom:2px solid var(--border)">Venda Real</th>
+                <th style="padding:8px 10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--sub);text-align:right;white-space:nowrap;border-bottom:2px solid var(--border)">Ating. Dia</th>
+                <th style="padding:8px 10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--sub);text-align:right;white-space:nowrap;border-bottom:2px solid var(--border)">Venda LY</th>
+              </tr>
+            </thead>
+            <tbody id="cotas-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PÁGINA: RELATÓRIOS ══ -->
+    <div class="page" id="page-relat">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Relatórios</div>
+          <div class="page-sub">Acesso rápido aos relatórios por módulo.</div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row" style="margin-bottom:20px">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(26,48,104,.10)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a3068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </div>
+          <div class="stat-body"><p>Total de Relatórios</p><p id="relc-stat-total">—</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(45,191,126,.10)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2dbf7e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="stat-body"><p>Disponíveis</p><p id="relc-stat-disp" style="color:#2dbf7e">—</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(124,58,237,.10)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <div class="stat-body"><p>Em Desenvolvimento</p><p id="relc-stat-dev" style="color:#7c3aed">—</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(245,158,11,.10)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-body"><p>Em Análise</p><p id="relc-stat-analise" style="color:#f59e0b">—</p></div>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header" style="flex-wrap:wrap;gap:.5rem">
+          <input type="text" class="input" id="rel-loja-busca" placeholder="Buscar relatório…" oninput="renderRelatoriosLoja()" style="width:240px;font-size:13px">
+          <select class="input" id="rel-loja-filtro-status" onchange="renderRelatoriosLoja()" style="width:auto;font-size:13px">
+            <option value="">Todos os status</option>
+            <option value="disponivel">Disponível</option>
+            <option value="em_desenvolvimento">Em Desenvolvimento</option>
+            <option value="em_analise">Em Análise</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="rel-loja-container"></div>
+    </div>
+
+    <!-- ══ PÁGINA: FATURAMENTO ══ -->
+    <div class="page" id="page-faturamento">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Faturamento</div>
+          <div class="page-sub">Notas fiscais emitidas e recebidas — fonte FISFL</div>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="stats-row">
+        <div class="stat-card" style="cursor:pointer" onclick="fatFiltro('vendas')" id="fat-card-vendas">
+          <div class="stat-icon" style="background:rgba(45,191,126,.10)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2dbf7e" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          </div>
+          <div class="stat-body">
+            <p style="font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px">Vendas</p>
+            <p style="font-size:20px;font-weight:700;color:var(--navy)" id="fat-vendas-valor">—</p>
+            <p style="font-size:12px;color:var(--sub)" id="fat-vendas-notas">—</p>
+          </div>
+        </div>
+        <div class="stat-card" style="cursor:pointer" onclick="fatFiltro('transf')" id="fat-card-transf">
+          <div class="stat-icon" style="background:rgba(124,58,237,.10)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </div>
+          <div class="stat-body">
+            <p style="font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px">Transferências</p>
+            <p style="font-size:20px;font-weight:700;color:var(--navy)" id="fat-transf-valor">—</p>
+            <p style="font-size:12px;color:var(--sub)" id="fat-transf-notas">—</p>
+          </div>
+        </div>
+        <div class="stat-card" style="cursor:pointer" onclick="fatFiltro('compra')" id="fat-card-compra">
+          <div class="stat-icon" style="background:rgba(245,158,11,.10)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </div>
+          <div class="stat-body">
+            <p style="font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px">Compras / Entradas</p>
+            <p style="font-size:20px;font-weight:700;color:var(--navy)" id="fat-compra-valor">—</p>
+            <p style="font-size:12px;color:var(--sub)" id="fat-compra-notas">—</p>
+          </div>
+        </div>
+        <div class="stat-card" style="cursor:pointer" onclick="fatFiltro('devolucao')" id="fat-card-devolucao">
+          <div class="stat-icon" style="background:rgba(239,68,68,.10)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.85"/></svg>
+          </div>
+          <div class="stat-body">
+            <p style="font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px">Devoluções</p>
+            <p style="font-size:20px;font-weight:700;color:var(--red)" id="fat-devolucao-valor">—</p>
+            <p style="font-size:12px;color:var(--sub)" id="fat-devolucao-notas">—</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabela com filtros -->
+      <div class="card">
+        <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-primary" id="fat-f-all"       onclick="fatFiltro('all')">Todos</button>
+            <button class="btn btn-sm btn-ghost"   id="fat-f-vendas"    onclick="fatFiltro('vendas')">Vendas</button>
+            <button class="btn btn-sm btn-ghost"   id="fat-f-transf"    onclick="fatFiltro('transf')">Transferências</button>
+            <button class="btn btn-sm btn-ghost"   id="fat-f-compra"    onclick="fatFiltro('compra')">Compras</button>
+            <button class="btn btn-sm btn-ghost"   id="fat-f-devolucao" onclick="fatFiltro('devolucao')" style="color:var(--red);border-color:rgba(239,68,68,.35)">Devoluções</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)">
+              De <input type="date" class="input" id="fat-de" onchange="renderFaturamento()" style="width:150px;font-size:13px">
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)">
+              Até <input type="date" class="input" id="fat-ate" onchange="renderFaturamento()" style="width:150px;font-size:13px">
+            </label>
+            <span style="font-size:12px;color:var(--sub)" id="fat-registros-count"></span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Emp.</th><th>NF</th><th>Série</th><th>Destinatário</th>
+                <th>Data Emiss.</th><th>Data Saída</th><th>Situação</th>
+                <th class="num">Frete</th><th>Transportadora</th><th class="num">Valor</th><th>Tipo</th>
+              </tr>
+            </thead>
+            <tbody id="fat-registros-body">
+              <tr><td colspan="11" style="text-align:center;padding:2rem;color:var(--sub)">Carregando…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-footer" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <span style="font-size:12px;color:var(--sub)" id="fat-pag-info"></span>
+          <div style="display:flex;gap:4px;align-items:center" id="fat-pag-btns"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PÁGINA: FINANCEIRO ══ -->
+    <div class="page" id="page-financeiro">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Financeiro</div>
+          <div class="page-sub">Contas, lançamentos e saldos bancários</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.25rem" id="finTabs">
+        <button class="btn btn-sm btn-primary" onclick="finTab('pagar',this)">Contas a Pagar</button>
+        <button class="btn btn-sm btn-ghost"   onclick="finTab('receber',this)">Contas a Receber</button>
+        <button class="btn btn-sm btn-ghost"   onclick="finTab('caixa',this)">Lançamentos Caixa</button>
+        <button class="btn btn-sm btn-ghost"   onclick="finTab('saldo',this)">Saldo Banco</button>
+      </div>
+
+      <!-- ── Panel: Contas a Pagar ── -->
+      <div id="fin-panel-pagar">
+        <div class="stats-row" style="margin-bottom:20px">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(26,48,104,.10)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a3068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <div class="stat-body">
+              <p>Total em Aberto</p>
+              <p id="fin-total-pagar">—</p>
+              <p id="fin-count-pagar" style="font-size:12px;color:var(--sub)">—</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(239,68,68,.10)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div class="stat-body">
+              <p>Vence Hoje</p>
+              <p id="fin-pagar-hoje" style="color:#ef4444">—</p>
+              <p id="fin-pagar-hoje-sub" style="font-size:12px;color:var(--sub)">—</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(245,158,11,.10)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <div class="stat-body">
+              <p>Esta Semana</p>
+              <p id="fin-pagar-semana" style="color:#f59e0b">—</p>
+              <p id="fin-pagar-semana-sub" style="font-size:12px;color:var(--sub)">—</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(99,102,241,.10)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="stat-body">
+              <p>Este Mês</p>
+              <p id="fin-pagar-mes" style="color:#6366f1">—</p>
+              <p id="fin-pagar-mes-sub" style="font-size:12px;color:var(--sub)">—</p>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <input class="input" style="width:220px;font-size:13px" placeholder="Buscar duplicata, fornecedor…" id="fin-busca" oninput="renderFinanceiro()">
+            <select class="input" style="width:160px;font-size:13px" id="fin-filtro-status" onchange="renderFinanceiro()">
+              <option value="">Todos os status</option>
+              <option value="a_vencer">A Vencer</option>
+              <option value="vencido">Vencido</option>
+              <option value="pago">Pago</option>
+            </select>
+            <select class="input" style="width:180px;font-size:13px" id="fin-ordenar" onchange="renderFinanceiro()">
+              <option value="venc-asc">Vencimento ↑</option>
+              <option value="venc-desc">Vencimento ↓</option>
+              <option value="valor-desc">Valor ↓</option>
+              <option value="valor-asc">Valor ↑</option>
+              <option value="forn-asc">Fornecedor A–Z</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr>
+                <th>Duplicata</th><th>Cód. Forn.</th><th>Fornecedor</th>
+                <th>Despesa</th><th>Emissão</th><th>Vencimento</th><th class="num">Valor</th><th>Status</th>
+              </tr></thead>
+              <tbody id="fin-pagar-tbody"></tbody>
+            </table>
+          </div>
+          <div class="card-footer" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;gap:12px;font-size:12px;color:var(--sub)">
+              <span id="fin-pagar-count"></span>
+              <span id="fin-pagar-total"></span>
+            </div>
+            <div style="display:flex;gap:4px;align-items:center" id="fin-pagar-pagination"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Panel: Contas a Receber ── -->
+      <div id="fin-panel-receber" style="display:none">
+        <div class="stats-row" style="margin-bottom:20px">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(45,191,126,.10)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2dbf7e" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </div>
+            <div class="stat-body">
+              <p style="font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px">Total em Aberto</p>
+              <p style="font-size:20px;font-weight:700;color:var(--navy)" id="rec-total-geral">—</p>
+              <p style="font-size:12px;color:var(--sub)" id="rec-count-geral">—</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(99,102,241,.10)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <div class="stat-body">
+              <p style="font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px">Cartões</p>
+              <p style="font-size:20px;font-weight:700;color:var(--navy)" id="rec-total-cartao">—</p>
+              <p style="font-size:12px;color:var(--sub)" id="rec-count-cartao">—</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(245,158,11,.10)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            </div>
+            <div class="stat-body">
+              <p style="font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px">Boleto / PIX / Crediário</p>
+              <p style="font-size:20px;font-weight:700;color:var(--navy)" id="rec-total-outros">—</p>
+              <p style="font-size:12px;color:var(--sub)" id="rec-count-outros">—</p>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <select class="input" style="width:200px;font-size:13px" id="rec-filtro-tipo" onchange="renderReceber()">
+              <option value="">Todos os tipos</option>
+              <option value="Cartão de Crédito">Cartão de Crédito</option>
+              <option value="Cartão de Débito">Cartão de Débito</option>
+              <option value="Boleto">Boleto</option>
+              <option value="PIX">PIX</option>
+              <option value="Crediário">Crediário</option>
+            </select>
+            <select class="input" style="width:160px;font-size:13px" id="rec-filtro-status" onchange="renderReceber()">
+              <option value="">Todos os status</option>
+              <option value="a_vencer">A Vencer</option>
+              <option value="pago">Pago</option>
+            </select>
+            <select class="input" style="width:180px;font-size:13px" id="rec-ordenar" onchange="renderReceber()">
+              <option value="venc-asc">Vencimento ↑</option>
+              <option value="venc-desc">Vencimento ↓</option>
+              <option value="valor-desc">Valor ↓</option>
+              <option value="valor-asc">Valor ↑</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr>
+                <th>Empresa</th><th>Fatura</th><th>Parcela</th><th>Cód. Cliente</th>
+                <th>Cliente</th><th>Documento</th><th>Emissão</th><th>Vencimento</th><th class="num">Valor</th>
+              </tr></thead>
+              <tbody id="rec-tbody"></tbody>
+            </table>
+          </div>
+          <div class="card-footer" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;gap:12px;font-size:12px;color:var(--sub)">
+              <span id="rec-count"></span>
+              <span id="rec-total"></span>
+            </div>
+            <div style="display:flex;gap:4px;align-items:center" id="rec-pagination"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Panel: Lançamentos Caixa Loja ── -->
+      <div id="fin-panel-caixa" style="display:none">
+        <div class="stats-row" style="margin-bottom:20px">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(26,48,104,.10)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a3068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <div class="stat-body">
+              <p>Lançamentos</p>
+              <p id="cx-total-lanctos">—</p>
+              <p id="cx-sub-lanctos" style="font-size:12px;color:var(--sub)">—</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(45,191,126,.10)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2dbf7e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <div class="stat-body">
+              <p>Total Pago</p>
+              <p id="cx-valor-pago">—</p>
+              <p id="cx-sub-pago" style="font-size:12px;color:var(--sub)">—</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(14,165,233,.10)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </div>
+            <div class="stat-body">
+              <p>Lojas</p>
+              <p id="cx-lojas">—</p>
+              <p id="cx-fees" style="font-size:12px;color:var(--sub)">—</p>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <input class="input" style="width:220px;font-size:13px" placeholder="Buscar fornecedor, despesa…" id="cx-busca" oninput="renderCaixaLoja()">
+            <select class="input" style="width:180px;font-size:13px" id="cx-filtro-loja" onchange="renderCaixaLoja()">
+              <option value="">Todas as lojas</option>
+            </select>
+            <select class="input" style="width:200px;font-size:13px" id="cx-filtro-despesa" onchange="renderCaixaLoja()">
+              <option value="">Todas as despesas</option>
+            </select>
+            <select class="input" style="width:180px;font-size:13px" id="cx-ordenar" onchange="renderCaixaLoja()">
+              <option value="data-desc">Data ↓</option>
+              <option value="data-asc">Data ↑</option>
+              <option value="valor-desc">Valor ↓</option>
+              <option value="valor-asc">Valor ↑</option>
+              <option value="loja-asc">Loja A–Z</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr>
+                <th>Loja</th><th>Duplicata</th><th>Fornecedor</th><th>Despesa</th>
+                <th>Data</th><th class="num">Valor Orig.</th><th class="num">Juros</th><th class="num">Desc.</th>
+                <th class="num">Pago</th><th>CC</th><th>Usuário</th><th>Situação</th>
+              </tr></thead>
+              <tbody id="cx-tbody"></tbody>
+            </table>
+          </div>
+          <div class="card-footer" style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:12px;color:var(--sub)" id="cx-table-count"></span>
+            <span style="font-size:12px;color:var(--sub)" id="cx-table-total"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Panel: Saldo Banco ── -->
+      <div id="fin-panel-saldo" style="display:none">
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-header" style="flex-wrap:wrap;gap:.625rem">
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)">
+              De <input type="date" class="input" id="sld-de" onchange="renderSaldo()" style="width:160px;font-size:13px">
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)">
+              Até <input type="date" class="input" id="sld-ate" onchange="renderSaldo()" style="width:160px;font-size:13px">
+            </label>
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('sld-de').value='';document.getElementById('sld-ate').value='';renderSaldo()">Limpar</button>
+          </div>
+        </div>
+        <div class="stats-row" style="margin-bottom:20px">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(45,191,126,.10)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2dbf7e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <div class="stat-body">
+              <p>Saldo Total</p>
+              <p id="sld-total">—</p>
+              <p id="sld-count" style="font-size:12px;color:var(--sub)">—</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(99,102,241,.10)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </div>
+            <div class="stat-body">
+              <p>Maior Saldo</p>
+              <p id="sld-maior">—</p>
+              <p id="sld-maior-emp" style="font-size:12px;color:var(--sub)">—</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(26,48,104,.10)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a3068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="stat-body">
+              <p>Empresas</p>
+              <p id="sld-empresas">—</p>
+              <p id="sld-bancos" style="font-size:12px;color:var(--sub)">—</p>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr>
+                <th>Empresa</th><th>CNPJ</th><th>Banco</th>
+                <th>Agência</th><th>Conta</th><th>Tipo</th><th class="num">Saldo</th><th>% do Total</th>
+              </tr></thead>
+              <tbody id="sld-tbody"></tbody>
+            </table>
+          </div>
+          <div class="card-footer" style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:12px;color:var(--sub)" id="sld-table-count"></span>
+            <span style="font-size:12px;color:var(--sub)" id="sld-table-total"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+</div><!-- /app -->
+
+<!-- Overlay mobile -->
+<div class="overlay" id="overlay"></div>
+
+<!-- Modal Vendedor -->
+<div class="modal-backdrop" id="modalVendedor">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="mvTitle">Novo Vendedor</span>
+      <button class="btn-close" onclick="fecharModal('modalVendedor')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="mv-id"/>
+      <div class="g2" style="gap:.75rem">
+        <div class="field"><label class="flabel">Nome</label><input class="input" id="mv-nome" placeholder="Nome completo"/></div>
+        <div class="field"><label class="flabel">Condição</label>
+          <select class="input" id="mv-cond">
+            <option value="CLT">CLT</option>
+            <option value="PJ">PJ</option>
+            <option value="Estagiário">Estagiário</option>
+            <option value="Temporário">Temporário</option>
+          </select>
+        </div>
+        <div class="field"><label class="flabel">Meta (R$)</label><input type="number" step="0.01" class="input input-num" id="mv-meta" placeholder="0,00"/></div>
+        <div class="field"><label class="flabel">Dias</label><input type="number" class="input input-num" id="mv-dias" placeholder="0"/></div>
+        <div class="field"><label class="flabel">Cota 1ª Dezena</label><input type="number" step="0.01" class="input input-num" id="mv-cota1" placeholder="0,00"/></div>
+        <div class="field"><label class="flabel">Cota 2ª Dezena</label><input type="number" step="0.01" class="input input-num" id="mv-cota2" placeholder="0,00"/></div>
+        <div class="field"><label class="flabel">Cota 3ª Dezena</label><input type="number" step="0.01" class="input input-num" id="mv-cota3" placeholder="0,00"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="fecharModal('modalVendedor')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarVendedor()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toastMsg">OK</span>
+</div>
+
+<!-- ══ NOTIFICATION OVERLAY + DRAWER ══ -->
+<div class="notif-overlay" id="notifOverlay" onclick="closeNotifDrawer()"></div>
+<aside class="notif-drawer" id="notifDrawer">
+  <div class="notif-drawer-header">
+    <span class="notif-drawer-title">Notificações</span>
+    <button class="btn-close" onclick="closeNotifDrawer()" aria-label="Fechar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="notif-drawer-body">
+    <div id="notifDrawerBody"></div>
+  </div>
+</aside>
+
+
+<script src="fisfl-data.js"></script>
+<script src="cotas-data.js"></script>
+<script src="assets/js/shared/pagination.js"></script>
+<script src="assets/js/vendas/state.js"></script>
+<script src="assets/js/vendas/auth.js"></script>
+<script src="assets/js/vendas/router.js"></script>
+<script src="assets/js/vendas/resumo.js"></script>
+<script src="assets/js/vendas/analise.js"></script>
+<script src="assets/js/vendas/vendedor.js"></script>
+<script src="assets/js/vendas/dezenas.js"></script>
+<script src="assets/js/vendas/relatorios.js"></script>
+<script src="assets/js/vendas/config.js"></script>
+<script src="assets/js/vendas/faturamento.js"></script>
+<script src="assets/js/vendas/financeiro.js"></script>
+<script src="assets/js/vendas/init.js"></script>
